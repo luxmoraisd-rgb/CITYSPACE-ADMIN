@@ -1,0 +1,67 @@
+.content-management {
+  min-width: 0;
+}
+
+.content-management-topbar {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid #e7eaec;
+  box-sizing: border-box;
+}
+
+.content-management-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  color: #0b604e;
+}
+
+.content-management-location .MuiTypography-root {
+  color: #7a8392;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.content-management-navigation {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.content-management-navigation .MuiTab-root {
+  min-width: auto;
+  padding: 8px 14px;
+  color: #667085;
+  text-transform: none;
+}
+
+.content-management-navigation .MuiTab-root.Mui-selected {
+  color: #075b50;
+  font-weight: 700;
+}
+
+.content-management-navigation .MuiTabs-indicator {
+  background: #075b50;
+}
+
+.content-management-page {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .content-management-topbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+  }
+
+  .content-management-navigation {
+    order: 2;
+    flex-basis: 100%;
+    width: 100%;
+  }
+}

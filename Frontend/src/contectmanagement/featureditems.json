@@ -1,0 +1,37 @@
+{
+  "categories": [
+    { "id": "turfs", "label": "Turfs", "icon": "◉" },
+    { "id": "dining", "label": "Dining", "icon": "♜" },
+    { "id": "events", "label": "Events", "icon": "♙" },
+    { "id": "activities", "label": "Activities", "icon": "⚒" }
+  ],
+  "items": [
+    { "id": "green-arena", "category": "turfs", "name": "Green Arena Football Turf", "vendor": "Green Arena Sports · Coimbatore", "rating": "4.8", "status": "Active", "badge": "Sponsored", "dates": "10 Oct – 10 Nov", "price": "₹6,200 of ₹15,000", "topRated": true },
+    { "id": "goal-park", "category": "turfs", "name": "Goal Park Turf", "vendor": "Goal Park · Tiruchirappalli", "rating": "4.7", "status": "Active", "badge": "Pinned", "topRated": true },
+    { "id": "kickoff-hub", "category": "turfs", "name": "Kickoff Hub Arena", "vendor": "Kickoff Hub · Chennai", "rating": "4.5", "status": "Scheduled", "badge": "Sponsored", "dates": "1 Nov – 30 Nov", "price": "₹8,123of ₹8,000" },
+    { "id": "smash-courts", "category": "turfs", "name": "Smash Courts", "vendor": "Chennai", "rating": "4.2", "bookings": "176 bookings this month", "badge": "Top rated", "topRated": true },
+    { "id": "boundary-box", "category": "turfs", "name": "Boundary Box Cricket", "vendor": "Madurai", "rating": "4.4", "bookings": "210 bookings this month", "badge": "Top rated", "topRated": true },
+    { "id": "champions-turf", "category": "turfs", "name": "Champions Turf", "vendor": "Salem", "rating": "4.3", "bookings": "154 bookings this month", "badge": "Featured" },
+    { "id": "spice-route", "category": "dining", "name": "The Spice Route", "vendor": "The Spice Route · Chennai", "rating": "4.8", "status": "Active", "badge": "Sponsored", "topRated": true },
+    { "id": "terrace-dining", "category": "dining", "name": "The Terrace", "vendor": "The Terrace · Coimbatore", "rating": "4.6", "status": "Active", "badge": "Pinned", "topRated": true },
+    { "id": "urban-spoon", "category": "dining", "name": "The Urban Spoon", "vendor": "Madurai", "rating": "4.5", "bookings": "128 bookings this month", "badge": "Top rated", "topRated": true },
+    { "id": "garden-cafe", "category": "dining", "name": "Garden Cafe", "vendor": "Chennai", "rating": "4.3", "bookings": "96 bookings this month", "badge": "Featured" },
+    { "id": "city-lights", "category": "events", "name": "City Lights Convention Hall", "vendor": "City Lights · Chennai", "rating": "4.8", "status": "Active", "badge": "Sponsored", "topRated": true },
+    { "id": "grand-pavilion", "category": "events", "name": "Grand Pavilion", "vendor": "Grand Pavilion · Coimbatore", "rating": "4.6", "status": "Active", "badge": "Pinned", "topRated": true },
+    { "id": "sunset-lawn", "category": "events", "name": "Sunset Lawn", "vendor": "Madurai", "rating": "4.4", "bookings": "72 bookings this month", "badge": "Top rated" },
+    { "id": "paddle-arena", "category": "activities", "name": "Paddle Arena", "vendor": "Paddle Arena · Chennai", "rating": "4.7", "status": "Active", "badge": "Sponsored", "topRated": true },
+    { "id": "adventure-zone", "category": "activities", "name": "Adventure Zone", "vendor": "Coimbatore", "rating": "4.5", "bookings": "88 bookings this month", "badge": "Top rated", "topRated": true },
+    { "id": "lake-kayaking", "category": "activities", "name": "Lake Kayaking", "vendor": "Ooty", "rating": "4.4", "bookings": "63 bookings this month", "badge": "Featured" }
+  ],
+  "featured": {
+    "turfs": ["green-arena", "goal-park", "kickoff-hub"],
+    "dining": ["spice-route", "terrace-dining"],
+    "events": ["city-lights", "grand-pavilion"],
+    "activities": ["paddle-arena"]
+  },
+  "settings": {
+    "itemsShown": 4,
+    "fillEmptySlots": true,
+    "previewMode": "App"
+  }
+}

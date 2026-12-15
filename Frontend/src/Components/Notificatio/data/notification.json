@@ -1,0 +1,62 @@
+{
+  "gateways": [
+    {
+      "id": "email",
+      "type": "Email",
+      "icon": "email",
+      "provider": "SendGrid - SMTP",
+      "enabled": true,
+      "connected": true,
+      "sender": "alerts@yourstore.com"
+    },
+    {
+      "id": "sms",
+      "type": "SMS",
+      "icon": "sms",
+      "provider": "Twilio - MSG91",
+      "enabled": true,
+      "connected": true,
+      "sender": "MY STORE"
+    }
+  ],
+  "apiKeys": [
+    {
+      "id": "api-key-order-alerts",
+      "name": "Order alerts server",
+      "key": "sg_live_•••••••91f",
+      "fullKey": "sg_live_demo_order_alerts_91f",
+      "channel": "Email",
+      "created": "12 Aug 2026",
+      "lastUsed": "Today",
+      "status": "Active"
+    },
+    {
+      "id": "api-key-otp-service",
+      "name": "OTP Service",
+      "key": "tw_live_•••••••7c20",
+      "fullKey": "tw_live_demo_otp_service_7c20",
+      "channel": "SMS",
+      "created": "09 Sep 2026",
+      "lastUsed": "2 hours ago",
+      "status": "Active"
+    }
+  ],
+  "templates": [
+    {
+      "id": "template-booking-confirmation",
+      "name": "Booking Confirmation",
+      "channel": "Email",
+      "trigger": "Booking confirmed",
+      "lastEdited": "12 Aug 2026",
+      "status": "Active"
+    },
+    {
+      "id": "template-payment-received",
+      "name": "Payment Received",
+      "channel": "SMS",
+      "trigger": "Payment received",
+      "lastEdited": "09 Sep 2026",
+      "status": "Active"
+    }
+  ]
+}

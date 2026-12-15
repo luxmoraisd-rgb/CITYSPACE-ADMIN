@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Vendor Account Reactivation</title>
+</head>
+
+<body style="margin:0;
+             padding:20px;
+             background-color:#f1f5f9;
+             font-family:Arial,sans-serif;
+             color:#334155;">
+
+<table width="100%" cellpadding="0" cellspacing="0">
+
+<tr>
+<td align="center">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       style="max-width:650px;
+              background-color:#ffffff;
+              border:1px solid #e2e8f0;">
+
+    <!-- HEADER -->
+
+    <tr>
+        <td style="background-color:#172b4d;
+                   padding:30px;
+                   text-align:center;
+                   color:#ffffff;">
+
+            <h1 style="margin:0;">
+                {{companyName}}
+            </h1>
+
+            <p style="font-size:12px;
+                      letter-spacing:2px;">
+                VENDOR ACCOUNT NOTIFICATION
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- CONTENT -->
+
+    <tr>
+        <td style="padding:30px;
+                   line-height:1.8;
+                   font-size:15px;">
+
+            <h2 style="color:#067647;
+                       margin-top:0;">
+                Vendor Account Reactivation
+            </h2>
+
+            <p>
+                Dear <strong>{{vendorName}}</strong>,
+            </p>
+
+            <p>
+                We are pleased to inform you that your
+                vendor account associated with
+                <strong>{{companyName}}</strong>
+                has been successfully reactivated
+                by our Administration Team.
+            </p>
+
+            <h3 style="color:#172b4d;">
+                Vendor Account Details
+            </h3>
+
+            <table width="100%"
+                   cellpadding="12"
+                   cellspacing="0"
+                   style="background-color:#f8fafc;
+                          border:1px solid #dddddd;
+                          border-collapse:collapse;">
+
+                <tr>
+                    <td><strong>Vendor ID</strong></td>
+                    <td>{{vendorId}}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Vendor Name</strong></td>
+                    <td>{{vendorName}}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Account Status</strong></td>
+                    <td style="color:#067647;
+                               font-weight:bold;">
+                        ACTIVE
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>Previous Block Start Date</strong>
+                    </td>
+                    <td>{{blockStartDate}}</td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <strong>Previous Block End Date</strong>
+                    </td>
+                    <td>{{blockEndDate}}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Unblocked Date</strong></td>
+                    <td>{{unblockedDate}}</td>
+                </tr>
+
+            </table>
+
+            <p>
+                Your vendor account access has been restored.
+                You can now continue using the available
+                platform services and vendor-related features.
+            </p>
+
+            <p>
+                We appreciate your continued association
+                with {{companyName}}.
+            </p>
+
+            <p>
+                For further assistance, please contact
+                our support team.
+            </p>
+
+            <p>Best Regards,</p>
+
+            <p>
+                <strong>Administration Team</strong>
+
+                <br>
+
+                {{companyName}}
+
+                <br>
+
+                <span style="color:#2563eb;">
+                    {{supportEmail}}
+                </span>
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- FOOTER -->
+
+    <tr>
+        <td style="background-color:#172b4d;
+                   color:#ffffff;
+                   text-align:center;
+                   padding:20px;
+                   font-size:12px;">
+
+            &copy; {{companyName}} Administration Team
+
+            <br>
+
+            This is an automated email notification.
+
+        </td>
+    </tr>
+
+</table>
+
+</td>
+</tr>
+
+</table>
+
+</body>
+</html>

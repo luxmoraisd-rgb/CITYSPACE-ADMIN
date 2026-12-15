@@ -1,0 +1,31 @@
+.payment-navigation {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.payment-navigation .MuiTab-root {
+  min-width: auto;
+  padding: 8px 14px;
+  color: #667085;
+  text-transform: none;
+}
+
+.payment-navigation .MuiTab-root.Mui-selected {
+  color: #075b50;
+  font-weight: 700;
+}
+
+.payment-navigation .MuiTabs-indicator {
+  background: #075b50;
+}
+
+.payment-navigation .MuiTab-root.Mui-disabled {
+  color: #98a2b3;
+}
+
+@media (max-width: 900px) {
+  .payment-navigation {
+    order: 3;
+    width: 100%;
+  }
+}

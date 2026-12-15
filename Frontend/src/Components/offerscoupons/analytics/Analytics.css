@@ -1,0 +1,472 @@
+.analytics {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 16px 12px 0;
+    color: #172033;
+    animation: analytics-enter-up 360ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.analytics-header {
+    margin-bottom: 18px;
+}
+
+.analytics-header h2,
+.campaign-heading {
+    color: #172033;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.analytics-header p {
+    margin-top: 5px;
+    color: #5e6b80;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.analytics-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 27px;
+    overflow: hidden;
+    border: 1px solid #e1e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.metric-card {
+    display: flex;
+    min-width: 0;
+    min-height: 122px;
+    flex-direction: column;
+    padding: 20px 23px 16px;
+    border: 0;
+    border-right: 1px solid #e8edf4;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition:
+        background-color 220ms ease,
+        box-shadow 220ms ease,
+        transform 220ms ease;
+}
+
+.metric-card:last-child {
+    border-right: 0;
+}
+
+.metric-card:hover,
+.metric-card.selected {
+    background: #edf5f2;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+}
+
+.metric-card.selected {
+    box-shadow: inset 0 -3px #075b4b;
+    animation: metric-selected 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.metric-card:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid #075b4b;
+    outline-offset: -3px;
+}
+
+.metric-card h3 {
+    margin: 0;
+    color: #5e6b80;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.metric-value {
+    margin-top: 8px;
+    color: #172033;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.metric-change {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: #075b4b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.metric-arrow {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    color: #075b4b;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.metric-percent {
+    color: #075b4b;
+}
+
+.metric-change.is-negative,
+.metric-change.is-negative .metric-percent,
+.metric-change.is-negative .metric-arrow {
+    color: #b42318;
+}
+
+.metric-change-unavailable {
+    color: #5e6b80;
+    font-weight: 400;
+}
+
+.analytics-error {
+    margin: 0 0 14px;
+    color: #8c252c;
+    font-size: 13px;
+}
+
+.campaign-heading {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.analytics-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e1e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.analytics-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: left;
+}
+
+.analytics-table thead {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: #cfe9df;
+}
+
+.analytics-table th {
+    padding: 14px 18px;
+    border-bottom: 2px solid #075b4b;
+    border-right: 1px solid #d2dbe5;
+    color: #073f36;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.analytics-table th:last-child {
+    border-right: 0;
+}
+
+.analytics-table th:nth-child(1) {
+    width: 20%;
+}
+
+.analytics-table th:nth-child(2) {
+    width: 15%;
+}
+
+.analytics-table th:nth-child(3) {
+    width: 14%;
+}
+
+.analytics-table th:nth-child(4) {
+    width: 19%;
+}
+
+.analytics-table th:nth-child(5) {
+    width: 19%;
+}
+
+.analytics-table th:nth-child(6) {
+    width: 13%;
+}
+
+.analytics-table td {
+    height: 53px;
+    padding: 11px 18px;
+    border-bottom: 1px solid #f0f3f7;
+    border-right: 1px solid #dce3eb;
+    color: #202b40;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.analytics-table td:last-child {
+    border-right: 0;
+}
+
+.analytics-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.analytics-table tbody tr {
+    transition: background-color 180ms ease;
+}
+
+.analytics-table tbody tr:hover {
+    background: #f1f7f4;
+}
+
+.analytics-table .campaign-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.analytics-type {
+    font-weight: 600 !important;
+}
+
+.analytics-type.percentage {
+    color: #7c3aed !important;
+}
+
+.analytics-type.flat-amount {
+    color: #2563eb !important;
+}
+
+.analytics-conversion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.conversion-bar {
+    display: inline-block;
+    width: 64px;
+    height: 8px;
+    flex: 0 0 64px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #edf1f7;
+}
+
+.conversion-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #075b4b;
+    transform-origin: left center;
+    animation: conversion-bar-enter 720ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    transition:
+        background-color 220ms ease,
+        width 500ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.analytics-table tbody tr:hover .conversion-bar > span {
+    background: #0a755f;
+}
+
+.analytics-status {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+}
+
+.analytics-status::before {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.analytics-status.active {
+    color: #16834a;
+}
+
+.analytics-status.inactive {
+    color: #dc2626;
+}
+
+.analytics-status.scheduled {
+    color: #4f46e5;
+}
+
+.analytics-status.paused {
+    color: #a56a00;
+}
+
+.analytics-status.completed {
+    color: #526078;
+}
+
+.analytics .pagination {
+    flex-wrap: nowrap;
+    gap: 16px;
+    margin-top: 14px;
+    color: #5e6b80;
+    font-size: 12px;
+}
+
+.analytics .pagination-controls {
+    gap: 5px;
+}
+
+.analytics .pagination-button {
+    min-height: 35px;
+    padding: 6px 9px;
+    border-color: #dce4ee;
+    border-radius: 7px;
+}
+
+.analytics .pagination-page {
+    min-width: 64px;
+    color: #5e6b80;
+    font-weight: 400;
+}
+
+@keyframes analytics-enter-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes metric-selected {
+    from {
+        box-shadow: inset 0 0 #075b4b;
+        transform: scale(0.99);
+    }
+
+    to {
+        box-shadow: inset 0 -3px #075b4b;
+        transform: scale(1);
+    }
+}
+
+@keyframes conversion-bar-enter {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (max-width: 900px) {
+    .analytics-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric-card:nth-child(2) {
+        border-right: 0;
+    }
+
+    .metric-card:nth-child(-n + 2) {
+        border-bottom: 1px solid #e8edf4;
+    }
+}
+
+@media (max-width: 1100px) {
+    .analytics-table th,
+    .analytics-table td {
+        padding-right: 8px;
+        padding-left: 8px;
+        font-size: 12px;
+    }
+
+    .analytics-conversion {
+        gap: 6px;
+    }
+
+    .conversion-bar {
+        width: 48px;
+        flex-basis: 48px;
+    }
+}
+
+@media (max-width: 560px) {
+    .analytics {
+        padding: 10px 0 0;
+    }
+
+    .analytics-header h2 {
+        font-size: 23px;
+    }
+
+    .analytics-metrics {
+        margin-bottom: 22px;
+    }
+
+    .metric-card {
+        min-height: 112px;
+        padding: 14px 12px;
+    }
+
+    .metric-value {
+        font-size: 24px;
+    }
+
+    .metric-change {
+        gap: 4px;
+        font-size: 11px;
+    }
+
+    .analytics-table {
+        min-width: 680px;
+    }
+
+    .analytics-table th,
+    .analytics-table td {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .analytics .pagination {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .analytics,
+    .metric-card,
+    .analytics-table tbody tr,
+    .conversion-bar > span {
+        animation: none;
+        transition: none;
+    }
+
+    .metric-card:hover {
+        transform: none;
+    }
+}

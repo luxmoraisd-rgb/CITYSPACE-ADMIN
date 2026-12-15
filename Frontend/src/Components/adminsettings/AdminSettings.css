@@ -1,0 +1,71 @@
+.notification-management {
+  min-width: 0;
+}
+
+.notification-management-topbar {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid #e7eaec;
+  box-sizing: border-box;
+}
+
+.notification-management-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  color: #0b604e;
+}
+
+.notification-management-location .MuiTypography-root {
+  color: #7a8392;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.notification-management-navigation {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notification-management-navigation .MuiTab-root {
+  min-width: auto;
+  padding: 8px 14px;
+  color: #667085;
+  text-transform: none;
+}
+
+.notification-management-navigation .MuiTab-root.Mui-selected {
+  color: #075b50;
+  font-weight: 700;
+}
+
+.notification-management-navigation .MuiTabs-indicator {
+  background: #075b50;
+}
+
+.notification-management-page {
+  min-width: 0;
+}
+
+.notification-payment-settings {
+  padding: 20px;
+}
+
+@media (max-width: 700px) {
+  .notification-management-topbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+  }
+
+  .notification-management-navigation {
+    order: 2;
+    flex-basis: 100%;
+    width: 100%;
+  }
+}

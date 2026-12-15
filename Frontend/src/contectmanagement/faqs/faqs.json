@@ -1,0 +1,26 @@
+{
+  "categories": [
+    { "id": "payments", "name": "Payments and Refunds" },
+    { "id": "vendors", "name": "Vendors" },
+    { "id": "account", "name": "Account and Login" },
+    { "id": "offers", "name": "Offers and Coupons" },
+    { "id": "turf", "name": "Turf and Sports" }
+  ],
+  "faqs": [
+    { "id": "faq-1", "categoryId": "payments", "question": "When will I get my refund?", "answer": "Approved refunds go back to the original payment method. Most banks show the amount within 5 to 7 working days.", "audience": "Customers", "status": "Published", "views": 5120, "helpfulPercent": 72 },
+    { "id": "faq-2", "categoryId": "payments", "question": "Which payment methods are accepted?", "answer": "UPI, debit and credit cards, net banking and popular wallets are accepted on both the app and website.", "audience": "Customers", "status": "Published", "views": 2410, "helpfulPercent": 93 },
+    { "id": "faq-3", "categoryId": "payments", "question": "My payment was deducted but the booking failed. What now?", "answer": "If a booking fails after payment, the amount is usually returned automatically within a few working days. Contact support with your payment reference if it is not.", "audience": "Customers", "status": "Published", "views": 3760, "helpfulPercent": 68 },
+    { "id": "faq-4", "categoryId": "vendors", "question": "How can I register as a vendor?", "answer": "Select Vendor Registration, submit your business details and documents, then wait for the verification team to review your application.", "audience": "Vendors", "status": "Published", "views": 2890, "helpfulPercent": 84 },
+    { "id": "faq-5", "categoryId": "vendors", "question": "How do vendors receive their payouts?", "answer": "Payouts are sent to the verified bank account in your vendor profile according to the payout schedule.", "audience": "Vendors", "status": "Published", "views": 1940, "helpfulPercent": 88 },
+    { "id": "faq-6", "categoryId": "vendors", "question": "How do I update my listing information?", "answer": "Sign in to your vendor dashboard, open your listing and submit the changes for review.", "audience": "Vendors", "status": "Draft", "views": 760, "helpfulPercent": 0 },
+    { "id": "faq-7", "categoryId": "account", "question": "How can I reset my password?", "answer": "Choose Forgot password on the sign-in screen and follow the secure link sent to your registered email or phone.", "audience": "Customers", "status": "Published", "views": 3210, "helpfulPercent": 91 },
+    { "id": "faq-8", "categoryId": "account", "question": "How do I change my registered phone number?", "answer": "Open Account settings, select your phone number and verify the new number with the one-time password.", "audience": "Customers", "status": "Published", "views": 1680, "helpfulPercent": 86 },
+    { "id": "faq-9", "categoryId": "account", "question": "Can I delete my account?", "answer": "Contact support from your account settings to request account deletion. Any active bookings must be resolved first.", "audience": "Customers", "status": "Published", "views": 930, "helpfulPercent": 79 },
+    { "id": "faq-10", "categoryId": "offers", "question": "How do I apply a coupon?", "answer": "Enter the coupon code in the offers section at checkout. The discount will be shown before you confirm payment.", "audience": "Customers", "status": "Published", "views": 2110, "helpfulPercent": 90 },
+    { "id": "faq-11", "categoryId": "offers", "question": "Why is my coupon not working?", "answer": "Check the coupon expiry date, minimum order value and eligible experience. Only one coupon can be applied per booking.", "audience": "Customers", "status": "Published", "views": 1450, "helpfulPercent": 81 },
+    { "id": "faq-12", "categoryId": "offers", "question": "Can I use more than one offer on a booking?", "answer": "Offers cannot be combined unless the offer terms specifically say otherwise.", "audience": "Customers", "status": "Draft", "views": 410, "helpfulPercent": 0 },
+    { "id": "faq-13", "categoryId": "turf", "question": "How early should I arrive at the turf?", "answer": "We suggest arriving 10 minutes before your slot to check in and change. Late arrivals do not extend the slot.", "audience": "Customers", "status": "Published", "views": 1320, "helpfulPercent": 88 },
+    { "id": "faq-14", "categoryId": "turf", "question": "How do I cancel a turf booking?", "answer": "Open My Bookings, choose the booking and tap Cancel. Refunds depend on how early you cancel and the exact terms shown before confirmation.", "audience": "Customers", "status": "Published", "views": 4210, "helpfulPercent": 91 },
+    { "id": "faq-15", "categoryId": "turf", "question": "Can I reschedule my turf slot?", "answer": "If the vendor permits changes, open your booking and choose Reschedule. Select an available time and confirm the updated booking.", "audience": "Customers", "status": "Published", "views": 2890, "helpfulPercent": 84 }
+  ]
+}

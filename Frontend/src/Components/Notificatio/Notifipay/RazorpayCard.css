@@ -1,0 +1,67 @@
+.gateway-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gateway-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gateway-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gateway-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--blue-badge);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gateway-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gateway-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill-badge.disconnected {
+  background: #9ca3af;
+  border-color: #9ca3af;
+  color: #ffffff;
+}
+
+.pill-badge.test-mode {
+  background: var(--test-bg);
+  border-color: #cfc08e;
+  color: var(--test-text);
+}
+
+.gateway-configure-btn {
+  width: 140px;
+}

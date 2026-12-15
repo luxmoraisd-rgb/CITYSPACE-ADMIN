@@ -1,0 +1,278 @@
+.page {
+    position: relative;
+    display: grid;
+    width: min(calc(100% - 164px), 1440px);
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin: 0 0 0 164px;
+    padding: 76px 28px 28px;
+    background-color: #eff7f3;
+}
+
+.listing,
+.editor {
+    min-width: 0;
+    animation: validity-enter-up 360ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.listing > header {
+    margin: 4px 0 15px;
+}
+
+.listing > header p {
+    display: none;
+}
+
+.listing h1 {
+    color: #202136;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.editor {
+    display: flex;
+    min-height: 564px;
+    flex-direction: column;
+    padding: 22px;
+    border: 1px solid #e6e7f0;
+    border-top: 3px solid #075b4b;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.editor > header {
+    margin-bottom: 12px;
+}
+
+.editor h2 {
+    padding: 0;
+    color: #075b4b;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.offer-form {
+    min-height: 480px;
+    flex: 1;
+    gap: 16px;
+}
+
+.fields {
+    gap: 15px;
+}
+
+.fields label {
+    color: #292a3c;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.fields input,
+.fields select,
+.fields textarea {
+    min-height: 44px;
+    margin-top: 5px;
+    padding: 10px 12px;
+    border: 1px solid #d9dae8;
+    border-radius: 8px;
+    color: #25263a;
+    font-size: 13px;
+}
+
+.fields .dropdown-trigger {
+    min-height: 44px;
+    margin-top: 5px;
+    padding: 10px 12px;
+    border-color: #d9dae8;
+    border-radius: 8px;
+    color: #25263a;
+    font-size: 13px;
+}
+
+.fields input:focus-visible,
+.fields textarea:focus-visible,
+.fields .dropdown-trigger:focus-visible {
+    border-color: #075b4b;
+    box-shadow: 0 0 0 3px rgb(7 91 75 / 12%);
+    transform: none;
+}
+
+.date-row {
+    gap: 10px;
+}
+
+.date-row label {
+    min-width: 0;
+}
+
+.fields .description-input {
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+    padding: 10px 12px;
+    line-height: 1.45;
+    resize: none;
+}
+
+.advanced-fields {
+    border-top: 1px solid #ececf3;
+    color: #303146;
+    font-size: 13px;
+}
+
+.advanced-fields summary {
+    padding: 11px 0 2px;
+    color: #075b4b;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.advanced-fields__content {
+    display: grid;
+    gap: 14px;
+    padding-top: 12px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.actions button {
+    min-width: 82px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #d9dae8;
+    border-radius: 8px;
+    background: #fff;
+    color: #25263a;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.actions .save {
+    order: 1;
+    border-color: #b6d3df !important;
+    background: #c2dce8;
+    color: #273973;
+}
+
+.actions .save:hover {
+    border-color: #8eb9ca !important;
+    background: #a7cddc;
+    color: #20336b;
+    box-shadow: 0 3px 8px rgb(7 91 75 / 14%);
+}
+
+.actions .cancel {
+    order: 2;
+}
+
+.actions .delete {
+    order: 3;
+}
+
+.actions .cancel:hover {
+    border-color: #c9cadd;
+    background: #f7f7fb;
+}
+
+@keyframes validity-enter-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 1100px) {
+    .page {
+        width: calc(100% - 164px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        margin-left: 164px;
+        padding: 70px 16px 22px;
+    }
+
+    .editor {
+        min-height: 0;
+    }
+
+    .offer-form {
+        min-height: 420px;
+    }
+}
+
+@media (max-width: 900px) {
+    .page {
+        width: calc(100% - 140px);
+        margin-left: 140px;
+    }
+}
+
+@media (max-width: 640px) {
+    .page {
+        width: 100%;
+        margin-left: 0;
+        padding: 68px 14px 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    .page {
+        gap: 20px;
+    }
+
+    .listing h1 {
+        font-size: 25px;
+    }
+
+    .editor {
+        padding: 18px;
+    }
+
+    .offer-form {
+        min-height: 0;
+    }
+
+    .date-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .actions {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .actions .delete {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .actions.has-delete .save {
+        grid-column: 1;
+    }
+
+    .actions.has-delete .cancel {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .listing,
+    .editor {
+        animation: none;
+    }
+}

@@ -1,0 +1,16 @@
+.info-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--bg-info);
+  border: 1px solid var(--border-info);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.info-banner svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
