@@ -3,7 +3,7 @@ import FailedPayments from "./failedpayment.jsx";
 import SuccessfulPayments from "./Successfull.jsx";
 import Transactions from "./Transaction.jsx";
 
-const paymentManagementPath = "/admin/dashboard/payment-management";
+const paymentManagementPath = "/dashboard/payment-management";
 
 function PaymentManagement() {
   const { pathname } = useLocation();

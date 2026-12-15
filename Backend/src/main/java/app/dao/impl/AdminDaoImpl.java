@@ -1,13 +1,16 @@
 
 package app.dao.impl;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -63,8 +66,29 @@ public class AdminDaoImpl implements AdminDao {
     @Value("${admin.delete}")
     private String deleteQuery;
 
+    @Value("${admin.delete.by.email}")
+    private String deleteByEmailQuery;
+
+    @Value("${admin.clear.role.by.roleId}")
+    private String clearRoleByRoleIdQuery;
+
     @Value("${admin.summary}")
     private String summaryQuery;
+
+    @Value("${admin.id.column.info}")
+    private String adminIdColumnInfoQuery;
+
+    @Value("${admin.fk.disable}")
+    private String disableForeignKeyChecksQuery;
+
+    @Value("${admin.fk.enable}")
+    private String enableForeignKeyChecksQuery;
+
+    @Value("${admin.id.enable.autoincrement.bigint}")
+    private String enableAdminIdAutoIncrementBigintQuery;
+
+    @Value("${admin.id.enable.autoincrement.int}")
+    private String enableAdminIdAutoIncrementIntQuery;
 
     public AdminDaoImpl(
             JdbcTemplate jdbcTemplate,
@@ -283,6 +307,15 @@ public class AdminDaoImpl implements AdminDao {
     }
 
     @Override
+    public boolean deleteAdminByEmail(String email) {
+
+        return jdbcTemplate.update(
+                deleteByEmailQuery,
+                email
+        ) > 0;
+    }
+
+    @Override
     public int[] getAdminSummary() {
 
         return jdbcTemplate.queryForObject(
@@ -294,5 +327,52 @@ public class AdminDaoImpl implements AdminDao {
                         rs.getInt("admins")
                 }
         );
+    }
+
+    @Override
+    public void ensureAdminIdAutoIncrement() {
+        try {
+            List<Map<String, Object>> columns =
+                    jdbcTemplate.queryForList(adminIdColumnInfoQuery);
+
+            if (columns.isEmpty()) {
+                return;
+            }
+
+            String extra = String.valueOf(columns.get(0).get("EXTRA"));
+            if (extra.toLowerCase().contains("auto_increment")) {
+                return;
+            }
+
+            String columnType = String.valueOf(
+                    columns.get(0).get("COLUMN_TYPE")
+            ).toLowerCase();
+
+            String alterQuery = columnType.startsWith("int")
+                    ? enableAdminIdAutoIncrementIntQuery
+                    : enableAdminIdAutoIncrementBigintQuery;
+
+            jdbcTemplate.execute((Connection conn) -> {
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.execute(disableForeignKeyChecksQuery);
+                    try {
+                        stmt.execute(alterQuery);
+                    } finally {
+                        stmt.execute(enableForeignKeyChecksQuery);
+                    }
+                }
+                return null;
+            });
+        } catch (DataAccessException ex) {
+            System.out.println(
+                    "Could not verify AUTO_INCREMENT on admin.admin_id: "
+                    + ex.getMessage()
+            );
+        }
+    }
+
+    @Override
+    public int clearRoleAssignments(Long roleId) {
+        return jdbcTemplate.update(clearRoleByRoleIdQuery, roleId);
     }
 }

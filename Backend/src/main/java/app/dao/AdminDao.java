@@ -59,6 +59,9 @@ public interface AdminDao {
     // Delete admin
     boolean deleteAdmin(Long adminId);
 
+    // Delete admin by email
+    boolean deleteAdminByEmail(String email);
+
     // Get admin summary
     int[] getAdminSummary();
 
@@ -70,4 +73,10 @@ public interface AdminDao {
 
     // Get role name using role ID
     Optional<String> getRoleNameById(Long roleId);
+
+    // Ensure admin_id uses AUTO_INCREMENT when missing
+    void ensureAdminIdAutoIncrement();
+
+    // Clear role assignments before deleting seeded default roles
+    int clearRoleAssignments(Long roleId);
 }

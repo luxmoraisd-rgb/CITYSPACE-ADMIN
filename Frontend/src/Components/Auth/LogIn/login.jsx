@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import citySpaceLogo from "../../../assets/cityspace-logo.png";
 import "./login.css";
 
 function validateEmailAddress(value) {
@@ -45,7 +46,9 @@ AdminLogin.validateEmailAddress = validateEmailAddress;
 AdminLogin.Branding = () => {
   return (
     <aside className="branding-panel">
-      <div className="brand-logo">cityspace</div>
+      <div className="brand-logo">
+        <img src={citySpaceLogo} alt="CitySpace" className="brand-logo-img" />
+      </div>
 
       <div className="branding-content">
         <p className="portal-label">Admin Portal</p>
@@ -78,23 +81,23 @@ AdminLogin.Branding = () => {
         <svg viewBox="0 0 350 260" fill="none">
           <path
             d="M0 220 L350 220"
-            stroke="#76C7B9"
+            stroke="#FBC443"
             strokeWidth="1.5"
           />
 
           {/* Buildings */}
-          <path d="M35 220 V160 H65 V220" stroke="#76C7B9" />
-          <path d="M42 160 V115 L58 100 V160" stroke="#76C7B9" />
-          <path d="M72 220 V100 L94 80 V220" stroke="#76C7B9" />
-          <path d="M94 220 V145 H130 V220" stroke="#76C7B9" />
-          <path d="M130 220 V115 L155 95 V220" stroke="#76C7B9" />
-          <path d="M155 220 V150 H180 V220" stroke="#76C7B9" />
-          <path d="M185 220 V135 H215 V220" stroke="#76C7B9" />
-          <path d="M215 220 V110 L235 110 V220" stroke="#76C7B9" />
+          <path d="M35 220 V160 H65 V220" stroke="#FBC443" />
+          <path d="M42 160 V115 L58 100 V160" stroke="#FBC443" />
+          <path d="M72 220 V100 L94 80 V220" stroke="#FBC443" />
+          <path d="M94 220 V145 H130 V220" stroke="#FBC443" />
+          <path d="M130 220 V115 L155 95 V220" stroke="#FBC443" />
+          <path d="M155 220 V150 H180 V220" stroke="#FBC443" />
+          <path d="M185 220 V135 H215 V220" stroke="#FBC443" />
+          <path d="M215 220 V110 L235 110 V220" stroke="#FBC443" />
 
           {/* Windows */}
           {[175, 185, 195].map((y) => (
-            <g key={y} stroke="#76C7B9">
+            <g key={y} stroke="#FBC443">
               <path d={`M80 ${y} H90`} />
               <path d={`M100 ${y} H120`} />
               <path d={`M165 ${y} H175`} />
@@ -105,13 +108,13 @@ AdminLogin.Branding = () => {
           {/* Security Shield */}
           <path
             d="M265 20 Q300 42 335 20 V90 Q330 135 265 165 Q200 135 195 90 V20 Q230 42 265 20Z"
-            stroke="#76C7B9"
+            stroke="#FBC443"
             strokeWidth="1.5"
           />
 
           <path
             d="M265 35 Q295 52 320 35 V88 Q315 125 265 148 Q215 125 210 88 V35 Q240 52 265 35Z"
-            stroke="#76C7B9"
+            stroke="#FBC443"
           />
 
           {/* Lock */}
@@ -121,40 +124,29 @@ AdminLogin.Branding = () => {
             width="42"
             height="35"
             rx="5"
-            stroke="#76C7B9"
+            stroke="#FBC443"
             strokeWidth="1.5"
           />
 
           <path
             d="M253 83 V72 A12 12 0 0 1 277 72 V83"
-            stroke="#76C7B9"
+            stroke="#FBC443"
             strokeWidth="1.5"
           />
 
-          <circle cx="265" cy="99" r="3" stroke="#76C7B9" />
-          <path d="M265 102 V108" stroke="#76C7B9" />
+          <circle cx="265" cy="99" r="3" stroke="#FBC443" />
+          <path d="M265 102 V108" stroke="#FBC443" />
 
           {/* Ground */}
           <path
             d="M0 225 Q60 200 120 225 T240 225 T350 225"
-            stroke="#76C7B9"
+            stroke="#FBC443"
           />
         </svg>
       </div>
     </aside>
   );
 };
-
-// Breadcrumb
-AdminLogin.Breadcrumb = () => (
-  <div className="breadcrumb">
-    <span>Admin</span>
-    <span>/</span>
-    <span className="active-breadcrumb">
-      Authentication &amp; Security
-    </span>
-  </div>
-);
 
 // Login Form
 AdminLogin.Form = function LoginForm({
@@ -255,7 +247,18 @@ AdminLogin.Form = function LoginForm({
 
       await onLogin(normalizedEmail, password);
     } catch (loginError) {
-      setError("Invalid email id or password");
+      const isNetworkError =
+        !loginError?.response &&
+        (loginError?.code === "ERR_NETWORK" ||
+          /network error/i.test(loginError?.message || ""));
+
+      setError(
+        isNetworkError
+          ? "Unable to connect to the server. Please make sure the backend is running on port 8080."
+          : loginError?.response?.data?.message ||
+              loginError?.message ||
+              "Invalid email id or password"
+      );
     } finally {
       setLoading(false);
     }
@@ -265,7 +268,6 @@ AdminLogin.Form = function LoginForm({
     <section className="login-card">
       <div className="login-heading">
         <h2>Admin Login</h2>
-        <p>Sign in to your administrator account.</p>
       </div>
 
       {authNotice && (
@@ -376,9 +378,6 @@ AdminLogin.Form = function LoginForm({
             </button>
           </div>
 
-          <small className="password-hint">
-            Use 8–128 characters. Newly typed characters show for 0.5 seconds.
-          </small>
         </div>
 
         <div className="form-options">
@@ -429,32 +428,6 @@ AdminLogin.Form = function LoginForm({
         </p>
       )}
 
-      <p className="authorized-text">
-        Only authorized administrators can sign in.
-      </p>
-
-      <div className="secure-access">
-        <svg
-          width="28"
-          height="30"
-          viewBox="0 0 28 30"
-          fill="none"
-        >
-          <path
-            d="M14 2L24 6V14C24 21 19 26 14 28C9 26 4 21 4 14V6L14 2Z"
-            stroke="currentColor"
-            strokeWidth="2"
-          />
-
-          <path
-            d="M9 14L12 17L19 10"
-            stroke="currentColor"
-            strokeWidth="2"
-          />
-        </svg>
-
-        <span>Secure admin access</span>
-      </div>
     </section>
   );
 };
@@ -467,8 +440,6 @@ AdminLogin.Content = ({
   authNotice,
 }) => (
   <main className="login-content">
-    <AdminLogin.Breadcrumb />
-
     <AdminLogin.Form
       onForgot={onForgot}
       onLogin={onLogin}

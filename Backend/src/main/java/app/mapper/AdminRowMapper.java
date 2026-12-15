@@ -19,6 +19,7 @@ public class AdminRowMapper implements RowMapper<Admin> {
         admin.setAdminId(rs.getLong("admin_id"));
         admin.setAdminName(rs.getString("admin_name"));
         admin.setEmail(rs.getString("email"));
+        admin.setPassword(rs.getString("password"));
         admin.setEmailVerified(rs.getBoolean("email_verified"));
 
         admin.setRole(rs.getString("role"));

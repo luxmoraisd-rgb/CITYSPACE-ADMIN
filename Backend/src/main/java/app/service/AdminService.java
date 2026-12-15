@@ -3,6 +3,7 @@ package app.service;
 
 import java.util.List;
 
+import app.dto.AdminAccessResponse;
 import app.dto.AdminRequest;
 import app.dto.AdminResponse;
 import app.dto.AdminSummaryResponse;
@@ -43,4 +44,6 @@ public interface AdminService {
     void deleteAdmin(Long adminId);
 
     AdminSummaryResponse getAdminSummary();
+
+    AdminAccessResponse getAdminAccessByEmail(String email);
 }

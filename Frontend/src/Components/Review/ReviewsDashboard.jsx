@@ -1,145 +1,111 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getReviews } from "../adminsettings/review.js";
-import FiltersBar from "./Filtersbar";
 import ReviewsTable from "./Reviewstable";
 import StatsCards from "./Statscards";
 import "./ReviewsDashboard.css";
 
-function isInDateRange(date, range, selectedDate, selectedMonth) {
-  if (range === "All") return true;
+const mapReview = (item) => {
+  const created = item.createdAt ? new Date(item.createdAt) : null;
+  const validDate = created && !Number.isNaN(created.getTime());
+  const rawStatus = String(item.status || "PENDING").trim();
+  const normalizedStatus =
+    rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase();
 
-  const dateOnly = typeof date === "string" ? date.slice(0, 10) : "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)) return false;
+  return {
+    id: item.reviewId,
+    user: {
+      name: item.userName || item.userId || "Customer",
+      username: item.userId ? `ID: ${item.userId}` : "",
+      avatar: "",
+    },
+    event: item.categoryName || item.eventId || item.category || "-",
+    category: item.category || "General",
+    rating: Number(item.rating ?? 0),
+    textReview: item.reviewComment || "-",
+    replyComment: item.replyComment || "",
+    date: validDate
+      ? created.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "-",
+    time: validDate
+      ? created.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "",
+    status: normalizedStatus,
+  };
+};
 
-  if (range === "specific-date") return dateOnly === selectedDate;
-  if (range === "specific-month") return dateOnly.slice(0, 7) === selectedMonth;
-
-  const reviewDate = new Date(`${dateOnly}T00:00:00`);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  if (range === "today") return reviewDate.getTime() === today.getTime();
-  if (range === "week") {
-    const startOfWeek = new Date(today);
-    startOfWeek.setDate(today.getDate() - today.getDay());
-    return reviewDate >= startOfWeek && reviewDate <= today;
-  }
-  if (range === "month") {
-    return (
-      reviewDate.getFullYear() === today.getFullYear() &&
-      reviewDate.getMonth() === today.getMonth()
-    );
-  }
-  return true;
-}
-
-export default function ReviewsDashboard({ email }) {
+export default function ReviewsDashboard() {
   const [reviews, setReviews] = useState([]);
-  const [totalReviewsChange, setTotalReviewsChange] = useState(null);
-  const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [dashboardStats, setDashboardStats] = useState(null);
   const [ratingFilter, setRatingFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [dateRange, setDateRange] = useState("All");
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
-  useEffect(() => {
-    let active = true;
-
-    getReviews()
-      .then((data) => {
-        const records = Array.isArray(data) ? data : data?.reviews;
-        if (!Array.isArray(records)) {
-          throw new Error("Reviews API returned an unsupported data format.");
-        }
-        if (!active) return;
-        setReviews(records);
-        setTotalReviewsChange(data?.stats?.totalReviewsChange ?? null);
-      })
-      .catch((error) => {
-        if (active) {
-          setLoadError(error.message || "Unable to load reviews.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+  const loadReviews = useCallback(async () => {
+    try {
+      setLoading(true);
+      setLoadError("");
+      const data = await getReviews({ page: 0, size: 100 });
+      const rawList = Array.isArray(data) ? data : data?.reviews;
+      if (!Array.isArray(rawList)) {
+        throw new Error("Reviews API returned an unsupported data format.");
+      }
+      setReviews(rawList.map(mapReview));
+      setDashboardStats(data?.dashboard || null);
+    } catch (error) {
+      setLoadError(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to load reviews."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    loadReviews();
+  }, [loadReviews]);
+
   const matchingReviews = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return reviews.filter((review) => {
-      const matchesSearch =
-        !query ||
-        [review.user.name, review.user.username, review.event, review.textReview]
-          .some((value) => value.toLowerCase().includes(query));
+    if (ratingFilter === "All") return reviews;
+    return reviews.filter(
+      (review) => Math.round(review.rating) === Number(ratingFilter)
+    );
+  }, [ratingFilter, reviews]);
 
-      return (
-        matchesSearch &&
-        (categoryFilter === "All" || review.category === categoryFilter) &&
-        (ratingFilter === "All" || Math.floor(review.rating) === Number(ratingFilter)) &&
-        (statusFilter === "All" || review.status === statusFilter) &&
-        isInDateRange(review.date, dateRange, selectedDate, selectedMonth)
-      );
-    });
-  }, [
-    categoryFilter,
-    dateRange,
-    ratingFilter,
-    reviews,
-    search,
-    selectedDate,
-    selectedMonth,
-    statusFilter,
-  ]);
+  const averageRating =
+    dashboardStats?.averageRating != null && ratingFilter === "All"
+      ? Number(dashboardStats.averageRating)
+      : matchingReviews.length
+        ? matchingReviews.reduce((sum, review) => sum + review.rating, 0) /
+          matchingReviews.length
+        : 0;
 
-  const averageRating = matchingReviews.length
-    ? matchingReviews.reduce((sum, review) => sum + review.rating, 0) /
-      matchingReviews.length
-    : 0;
-  const pendingReviews = reviews.filter((review) => review.status === "Pending").length;
+  const totalReviews =
+    dashboardStats?.totalReviews != null
+      ? Number(dashboardStats.totalReviews)
+      : reviews.length;
+
+  const pendingReviews =
+    dashboardStats?.pendingReviews != null
+      ? Number(dashboardStats.pendingReviews)
+      : reviews.filter((review) => review.status === "Pending").length;
 
   return (
     <main className="reviews-dashboard">
-      <header className="reviews-heading">
-        <div>
-          <p className="reviews-eyebrow">ADMIN PORTAL / REVIEWS &amp; RATINGS</p>
-          <h1>Reviews &amp; Ratings</h1>
-          <p>Review customer feedback and ratings.</p>
-        </div>
-        <span className="reviews-account">{email}</span>
-      </header>
-
-      <FiltersBar
-        search={search}
-        setSearch={setSearch}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
-        ratingFilter={ratingFilter}
-        setRatingFilter={setRatingFilter}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        dateRange={dateRange}
-        setDateRange={setDateRange}
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        selectedMonth={selectedMonth}
-        setSelectedMonth={setSelectedMonth}
-      />
-
       <StatsCards
-        reviews={matchingReviews}
-        totalReviews={reviews.length}
+        reviews={reviews}
+        totalReviews={totalReviews}
         pendingReviews={pendingReviews}
         averageRating={averageRating}
-        totalReviewsChange={totalReviewsChange}
+        totalReviewsChange={null}
         ratingFilter={ratingFilter}
         onRatingSelect={setRatingFilter}
       />
@@ -147,14 +113,23 @@ export default function ReviewsDashboard({ email }) {
       <section className="reviews-results" aria-label="Reviews list">
         <div className="reviews-results-heading">
           <h2>Reviews &amp; Ratings</h2>
-          <span>{matchingReviews.length} reviews</span>
+          <div className="reviews-results-meta">
+            <span>{matchingReviews.length} reviews</span>
+            <button
+              type="button"
+              className="reviews-refresh-btn"
+              onClick={loadReviews}
+              disabled={loading}
+            >
+              {loading ? "Loading..." : "Refresh"}
+            </button>
+          </div>
         </div>
         <ReviewsTable reviews={matchingReviews} />
       </section>
 
-      {loading && <p className="reviews-data-note">Loading reviews…</p>}
       {loadError && (
-        <p className="reviews-data-note" role="alert">
+        <p className="reviews-data-note reviews-data-error" role="alert">
           {loadError}
         </p>
       )}

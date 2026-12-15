@@ -133,6 +133,16 @@ public class AdminController {
         return "\"" + escaped + "\"";
     }
 
+    // Current admin permissions and role access by email
+    @GetMapping("/access")
+    public ResponseEntity<?> getAdminAccess(@RequestParam String email) {
+        try {
+            return ResponseEntity.ok(adminService.getAdminAccessByEmail(email));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+    }
+
     // Dashboard summary
     @GetMapping("/summary")
     public ResponseEntity<AdminSummaryResponse> getSummary() {

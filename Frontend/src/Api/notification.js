@@ -1,14 +1,16 @@
 import axiosClient from "./axios.js";
 
+const ADMIN_API_PATH = "/api/admin";
+
 const notificationApi = {
   async getGateways() {
-    const response = await axiosClient.get("notification-settings/gateways");
+    const response = await axiosClient.get(`${ADMIN_API_PATH}/notification-settings/gateways`);
     return response.data;
   },
 
   async updateGateway(channel, gateway) {
     const response = await axiosClient.put(
-      `notification-settings/gateways/${encodeURIComponent(channel)}`,
+      `${ADMIN_API_PATH}/notification-settings/gateways/${encodeURIComponent(channel)}`,
       gateway,
     );
     return response.data;
@@ -16,7 +18,7 @@ const notificationApi = {
 
   async getApiKeys(params = {}) {
     const response = await axiosClient.get(
-      "notification-settings/api-keys",
+      `${ADMIN_API_PATH}/notification-settings/api-keys`,
       { params },
     );
     return response.data;
@@ -24,7 +26,7 @@ const notificationApi = {
 
   async createApiKey(apiKey) {
     const response = await axiosClient.post(
-      "notification-settings/api-keys",
+      `${ADMIN_API_PATH}/notification-settings/api-keys`,
       apiKey,
     );
     return response.data;
@@ -32,14 +34,14 @@ const notificationApi = {
 
   async revokeApiKey(apiKeyId) {
     const response = await axiosClient.put(
-      `notification-settings/api-keys/${apiKeyId}/revoke`,
+      `${ADMIN_API_PATH}/notification-settings/api-keys/${apiKeyId}/revoke`,
     );
     return response.data;
   },
 
   async deleteApiKey(apiKeyId) {
     const response = await axiosClient.delete(
-      `notification-settings/api-keys/${apiKeyId}`,
+      `${ADMIN_API_PATH}/notification-settings/api-keys/${apiKeyId}`,
     );
     return response.data;
   },

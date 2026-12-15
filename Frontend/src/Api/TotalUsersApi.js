@@ -1,12 +1,7 @@
 
 import axiosClient from "./axios.js";
 
-const backendOrigin = new URL(
-  import.meta.env.VITE_ADMIN_API_URL ||
-  "http://localhost:8080/api/admin"
-).origin;
-
-const API_URL = `${backendOrigin}/api/total-users`;
+const API_URL = "/api/total-users";
 
 export async function getTotalUsersOverview(period, { signal } = {}) {
   const days = Number.parseInt(period, 10);

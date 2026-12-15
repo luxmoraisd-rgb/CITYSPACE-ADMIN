@@ -1,5 +1,5 @@
 
-// import Api_host from "./Api_utils";
+// import Api_host from "./axios.js";
 
 // // Get all homepage sections
 // export const getHomepageSections = () =>
@@ -50,7 +50,7 @@
 
 
 
-// import Api_host from "./Api_utils";
+// import Api_host from "./axios.js";
 
 // // Get all homepage sections
 // export const getHomepageSections = () =>
@@ -100,7 +100,7 @@
 //   });
 
 
-import Api_host from "./Api_utils";
+import Api_host from "./axios.js";
 
 // Get all homepage sections
 export const getHomepageSections = () =>

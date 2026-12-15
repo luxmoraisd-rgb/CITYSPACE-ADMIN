@@ -1,8 +1,14 @@
 import axios from "axios";
 
-const baseURL = (
-  import.meta.env.VITE_ADMIN_API_URL || "http://localhost:8000/api/admin"
-).replace(/\/+$/, "");
+const configuredApiUrl =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_ADMIN_API_URL ||
+  import.meta.env.VITE_AUTH_API_URL ||
+  "http://localhost:8080";
+
+const baseURL = configuredApiUrl
+  .replace(/\/(?:api\/admin|api\/auth|api)\/?$/, "")
+  .replace(/\/+$/, "");
 
 const axiosClient = axios.create({
   baseURL,
@@ -12,22 +18,5 @@ const axiosClient = axios.create({
     "Content-Type": "application/json",
   },
 });
-
-axiosClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const responseData = error.response?.data;
-    const message =
-      responseData?.detail ||
-      responseData?.message ||
-      responseData?.error;
-
-    if (typeof message === "string" && message) {
-      return Promise.reject(new Error(message));
-    }
-
-    return Promise.reject(error);
-  }
-);
 
 export default axiosClient;

@@ -1,19 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import {
+  getUserBookingSummary,
+  getUserDetails,
+  getUserPayments,
+} from '../../../Api/userManagementApi.js'
+import { mapAdminUser } from '../UserManagementLayout.jsx'
 import { Navigate } from '../UserManagementRouter.jsx'
 import { useNavigate, useOutletContext, useParams } from '../UserManagementRouterContext.js'
 import './userdetails.css'
 
-function ProfileSummary({ user, onStatusChange, onDelete }) {
-  const initials = user.name
-    .split(' ')
+function ProfileSummary({ user, onStatusChange, onDelete, busy }) {
+  const initials = String(user.name || 'U')
+    .trim()
+    .split(/\s+/)
     .map((part) => part[0])
     .join('')
+    .slice(0, 2)
+    .toUpperCase()
+  const isBlocked = user.status !== 'Active'
 
   return (
     <>
       <section className="details-profile">
         <div className="details-person">
-          <div className="details-avatar" aria-hidden="true">{initials}</div>
+          <div className="details-avatar" aria-hidden="true">{initials || 'U'}</div>
           <div className="details-identity">
             <div className="details-name-row">
               <h2>{user.name}</h2>
@@ -29,13 +39,21 @@ function ProfileSummary({ user, onStatusChange, onDelete }) {
         </div>
         <div className="details-actions">
           <button
-            className={`pill-button ${user.status === 'Blocked' ? 'pill-button--green' : 'pill-button--red'}`}
+            className={`pill-button ${isBlocked ? 'pill-button--green' : 'pill-button--red'}`}
+            disabled={busy}
             onClick={onStatusChange}
             type="button"
           >
-            {user.status === 'Blocked' ? 'Unblock User' : 'Block User'}
+            {isBlocked ? 'Unblock User' : 'Block User'}
           </button>
-          <button className="pill-button pill-button--pink" onClick={onDelete} type="button">Delete User</button>
+          <button
+            className="pill-button pill-button--pink"
+            disabled={busy}
+            onClick={onDelete}
+            type="button"
+          >
+            Delete User
+          </button>
         </div>
       </section>
       <section className="details-meta" aria-label="User account overview">
@@ -84,40 +102,105 @@ function InfoRows({ user }) {
 function UserDetails() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { data, updateUser, deleteUser, addActivity } = useOutletContext()
-  const user = data.users.find((item) => item.id === userId)
+  const { data, loadingUsers, updateUser, deleteUser } = useOutletContext()
+  const cachedUser = data.users.find((item) => item.id === userId)
+
+  const [fetchedUser, setFetchedUser] = useState(null)
+  const [loadingDetail, setLoadingDetail] = useState(true)
+  const [bookingStats, setBookingStats] = useState({ total: 0, completed: 0 })
+  const [paymentStats, setPaymentStats] = useState({ successful: 0, total: 0 })
   const [message, setMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
-  const userBookings = data.bookings.filter((booking) => booking.userId === userId)
-  const userPayments = data.payments.filter((payment) => payment.userId === userId)
+  const [busy, setBusy] = useState(false)
 
-  if (!user) {
+  useEffect(() => {
+    let active = true
+    const loadUserOverview = async () => {
+      try {
+        setLoadingDetail(true)
+        const [detailRes, bookingRes, paymentRes] = await Promise.allSettled([
+          getUserDetails(userId),
+          getUserBookingSummary(userId),
+          getUserPayments(userId),
+        ])
+        if (!active) return
+
+        if (detailRes.status === 'fulfilled' && detailRes.value?.data) {
+          const mapped = mapAdminUser(detailRes.value.data)
+          setFetchedUser(mapped)
+          setBookingStats((prev) => ({ ...prev, total: mapped.totalBookings ?? prev.total }))
+          setPaymentStats((prev) => ({ ...prev, successful: mapped.totalPayments ?? prev.successful }))
+        }
+
+        if (bookingRes.status === 'fulfilled' && bookingRes.value?.data) {
+          const summary = bookingRes.value.data.summary || {}
+          const list = Array.isArray(bookingRes.value.data.bookings)
+            ? bookingRes.value.data.bookings
+            : []
+          setBookingStats({
+            total: summary.totalBookings ?? list.length,
+            completed: summary.completedBookings ?? 0,
+          })
+        }
+
+        if (paymentRes.status === 'fulfilled' && paymentRes.value?.data) {
+          const pay = paymentRes.value.data
+          setPaymentStats({
+            successful: pay.successfulPayments ?? 0,
+            total: pay.totalTransactions ?? (Array.isArray(pay.payments) ? pay.payments.length : 0),
+          })
+        }
+      } finally {
+        if (active) setLoadingDetail(false)
+      }
+    }
+
+    loadUserOverview()
+    return () => {
+      active = false
+    }
+  }, [userId])
+
+  const user = cachedUser || fetchedUser
+
+  if (!loadingUsers && !loadingDetail && !user) {
     return <Navigate to="/users" replace />
   }
 
+  if (!user) {
+    return (
+      <main className="details-page">
+        <p className="empty-users">Loading user details...</p>
+      </main>
+    )
+  }
+
   const changeStatus = async () => {
-    const blocking = user.status !== 'Blocked'
-    const nextStatus = blocking ? 'Blocked' : 'Active'
+    const blocking = user.status === 'Active'
     const action = blocking ? 'block' : 'unblock'
     if (!window.confirm(`Are you sure you want to ${action} ${user.name}'s account?`)) {
       return
     }
 
+    setBusy(true)
     setErrorMessage('')
+    setMessage('')
     try {
-      await updateUser(user.id, { status: nextStatus })
-      setMessage(`Account ${action}ed successfully.`)
-      try {
-        await addActivity({
-          userId: user.id,
-          type: 'Account Blocked / Unblocked',
-          description: `Account was ${action}ed by an administrator.`,
-        })
-      } catch (error) {
-        setErrorMessage(`Account status was updated, but its activity could not be recorded: ${error.message}`)
+      await updateUser(user.id, blocking ? 'BLOCK' : 'UNBLOCK')
+      const detailRes = await getUserDetails(user.id)
+      if (detailRes?.data) {
+        setFetchedUser(mapAdminUser(detailRes.data))
       }
+      setMessage(`Account ${action}ed successfully.`)
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || error.message || 'Could not update account status.')
+      setErrorMessage(
+        error.response?.data?.message ||
+          error.response?.data ||
+          error.message ||
+          'Could not update account status.'
+      )
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -126,12 +209,19 @@ function UserDetails() {
       return
     }
 
+    setBusy(true)
     setErrorMessage('')
     try {
       await deleteUser(user.id)
       navigate('/users')
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || error.message || 'Could not delete user.')
+      setErrorMessage(
+        error.response?.data?.message ||
+          error.response?.data ||
+          error.message ||
+          'Could not delete user.'
+      )
+      setBusy(false)
     }
   }
 
@@ -152,18 +242,19 @@ function UserDetails() {
         user={user}
         onStatusChange={changeStatus}
         onDelete={handleDeleteUser}
+        busy={busy}
       />
       <nav className="details-history-actions" aria-label="User history">
         <button
           className="pill-button pill-button--purple"
-          onClick={() => navigate(`/users/details/${user.id}/bookings`)}
+          onClick={() => navigate(`/users/details/${encodeURIComponent(user.id)}/bookings`)}
           type="button"
         >
           Booking History
         </button>
         <button
           className="pill-button pill-button--purple"
-          onClick={() => navigate(`/users/details/${user.id}/payments`)}
+          onClick={() => navigate(`/users/details/${encodeURIComponent(user.id)}/payments`)}
           type="button"
         >
           Payment History
@@ -176,13 +267,13 @@ function UserDetails() {
           <section className="account-summary" aria-label="User account summary">
             <article className="account-summary-card">
               <span>Bookings</span>
-              <strong>{userBookings.length}</strong>
-              <small>{userBookings.filter((booking) => ['Complete', 'Completed'].includes(booking.status)).length} completed</small>
+              <strong>{bookingStats.total}</strong>
+              <small>{bookingStats.completed} completed</small>
             </article>
             <article className="account-summary-card">
               <span>Successful payments</span>
-              <strong>{userPayments.filter((payment) => payment.status === 'Success').length}</strong>
-              <small>{userPayments.length} total transactions</small>
+              <strong>{paymentStats.successful}</strong>
+              <small>{paymentStats.total} total transactions</small>
             </article>
           </section>
           <InfoRows user={user} />

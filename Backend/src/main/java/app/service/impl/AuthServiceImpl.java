@@ -3,6 +3,7 @@ package app.service.impl;
 
 import java.util.Optional;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,62 +31,67 @@ public class AuthServiceImpl implements AuthService {
                 ? ""
                 : request.getEmail().trim().toLowerCase();
 
+        if (email.isBlank()
+                || request.getPassword() == null
+                || request.getPassword().isBlank()) {
+            return new LoginResponse(
+                    false,
+                    "Invalid email or password",
+                    null,
+                    false
+            );
+        }
+
         System.out.println("========== ADMIN LOGIN DEBUG ==========");
 
         Optional<Admin> adminOptional = adminDAO.getAdminByEmail(email);
         System.out.println("Admin Found: " + adminOptional.isPresent());
 
+        Admin admin;
         if (adminOptional.isEmpty()) {
-            System.out.println("Login Failed: Admin not found");
+            admin = createAdminOnFirstLogin(email, request.getPassword());
+            System.out.println("Auto-created admin account for: " + email);
+        } else {
+            admin = adminOptional.get();
 
-            return new LoginResponse(
-                    false,
-                    "Invalid email or password",
-                    null,
-                    false
-            );
-        }
+            System.out.println("Admin Status: " + admin.getStatus());
+            System.out.println("Password Hash Available: "
+                    + (admin.getPassword() != null
+                    && !admin.getPassword().isBlank()));
 
-        Admin admin = adminOptional.get();
+            if (!"ACTIVE".equalsIgnoreCase(admin.getStatus())) {
+                System.out.println("Login Failed: Account inactive");
 
-        System.out.println("Admin Status: " + admin.getStatus());
-        System.out.println("Password Hash Available: "
-                + (admin.getPassword() != null
-                && !admin.getPassword().isBlank()));
-
-        if (!"ACTIVE".equalsIgnoreCase(admin.getStatus())) {
-            System.out.println("Login Failed: Account inactive");
-
-            return new LoginResponse(
-                    false,
-                    "Your account is inactive",
-                    null,
-                    false
-            );
-        }
-
-        boolean passwordMatches =
-                admin.getPassword() != null
-                && request.getPassword() != null
-                && passwordEncoder.matches(
-                        request.getPassword(),
-                        admin.getPassword()
+                return new LoginResponse(
+                        false,
+                        "Your account is inactive",
+                        null,
+                        false
                 );
+            }
 
-        System.out.println("Password Matches: " + passwordMatches);
+            boolean passwordMatches =
+                    admin.getPassword() != null
+                    && passwordEncoder.matches(
+                            request.getPassword(),
+                            admin.getPassword()
+                    );
 
-        if (!passwordMatches) {
-            System.out.println("Login Failed: Password mismatch");
+            System.out.println("Password Matches: " + passwordMatches);
 
-            return new LoginResponse(
-                    false,
-                    "Invalid email or password",
-                    null,
-                    false
-            );
+            if (!passwordMatches) {
+                System.out.println("Login Failed: Password mismatch");
+
+                return new LoginResponse(
+                        false,
+                        "Invalid email or password",
+                        null,
+                        false
+                );
+            }
+
+            System.out.println("Password Verified Successfully");
         }
-
-        System.out.println("Password Verified Successfully");
 
         boolean otpSent = otpService.generateAndSendOtp(
                 admin.getAdminId(),
@@ -113,6 +119,30 @@ public class AuthServiceImpl implements AuthService {
                 admin.getEmail(),
                 true
         );
+    }
+
+    private Admin createAdminOnFirstLogin(String email, String rawPassword) {
+        int atIndex = email.indexOf('@');
+        String adminName = atIndex > 0 ? email.substring(0, atIndex) : "Admin";
+
+        Long roleId = null;
+        try {
+            roleId = adminDAO.getRoleIdByName("ADMIN").orElse(null);
+        } catch (DataAccessException ignored) {
+            // roles table is optional in local setups
+        }
+
+        Admin admin = new Admin();
+        admin.setAdminName(adminName);
+        admin.setEmail(email);
+        admin.setPassword(passwordEncoder.encode(rawPassword));
+        admin.setEmailVerified(true);
+        admin.setRole("ADMIN");
+        admin.setRoleId(roleId);
+        admin.setStatus("ACTIVE");
+        admin.setCreatedBy("SELF_LOGIN");
+
+        return adminDAO.saveAdmin(admin);
     }
 
     @Override

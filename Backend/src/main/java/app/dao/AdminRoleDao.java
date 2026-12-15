@@ -21,4 +21,8 @@ public interface AdminRoleDao {
     
     boolean deleteRole(Long roleId);
 
+    void ensureRoleTables();
+
+    long countRoles();
+
 }

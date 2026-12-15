@@ -18,13 +18,6 @@ const pageConfig = {
     itemLabel: "vendors",
     valueLabel: "Revenue",
   },
-  "Booking Management": {
-    key: "bookings",
-    category: "Total Bookings",
-    description: "Review recent bookings and their fulfillment status.",
-    itemLabel: "bookings",
-    valueLabel: "Total",
-  },
 };
 
 function stringifyCell(value) {

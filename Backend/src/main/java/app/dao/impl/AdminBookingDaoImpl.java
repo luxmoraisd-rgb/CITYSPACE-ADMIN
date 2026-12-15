@@ -252,7 +252,7 @@ public class AdminBookingDaoImpl implements AdminBookingDao {
         List<String> conditions = new ArrayList<>();
 
         if (request.getModule() != null && request.getModule() != Module.ALL) {
-            conditions.add("c.category_name = ?");
+            conditions.add("COALESCE(c.category_name, b.fallback_module, 'VENDOR') = ?");
             parameters.add(request.getModule().name());
         }
 
@@ -283,8 +283,8 @@ public class AdminBookingDaoImpl implements AdminBookingDao {
 
             conditions.add(
                     "(LOWER(b.booking_id) LIKE ? ESCAPE '!'"
-                    + " OR LOWER(u.user_name) LIKE ? ESCAPE '!'"
-                    + " OR LOWER(e.event_name) LIKE ? ESCAPE '!')");
+                    + " OR LOWER(COALESCE(u.user_name, b.user_id, '')) LIKE ? ESCAPE '!'"
+                    + " OR LOWER(COALESCE(e.event_name, v.vendor_name, b.fallback_type, '')) LIKE ? ESCAPE '!')");
 
             parameters.add(pattern);
             parameters.add(pattern);

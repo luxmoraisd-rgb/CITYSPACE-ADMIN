@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getUserDetails, getUserPayments } from '../../../Api/userManagementApi.js'
+import { mapAdminUser } from '../UserManagementLayout.jsx'
 import { Navigate } from '../UserManagementRouter.jsx'
 import { useNavigate, useOutletContext, useParams } from '../UserManagementRouterContext.js'
 import './paymenthistory.css'
@@ -13,12 +15,51 @@ const statusClass = {
   Failed: 'status-text--danger',
 }
 
-function PaymentSummary({ rows }) {
+const normalizePaymentStatus = (raw) => {
+  const upper = String(raw || '').trim().toUpperCase()
+  if (upper === 'SUCCESS' || upper === 'PAID' || upper === 'COMPLETED') return 'Success'
+  if (upper === 'PENDING' || upper === 'HOLD') return 'Pending'
+  if (upper === 'FAILED' || upper === 'FAILURE' || upper === 'CANCELLED') return 'Failed'
+  return raw || 'Pending'
+}
+
+const formatPaymentDate = (value) => {
+  if (!value) return { dateLabel: '-', invoiceDate: '-', dateKey: '' }
+  const dateKey = /^\d{4}-\d{2}-\d{2}/.test(String(value)) ? String(value).slice(0, 10) : ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return { dateLabel: String(value), invoiceDate: String(value), dateKey }
+  }
+  const invoiceDate = date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+  const timePart = date.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  return { dateLabel: `${invoiceDate} ${timePart}`, invoiceDate, dateKey }
+}
+
+function PaymentSummary({ summary, rows }) {
   const cards = [
-    { label: 'Total Transactions', count: rows.length, tone: 'total' },
-    { label: 'Successful Payments', count: rows.filter((row) => row.status === 'Success').length, tone: 'success' },
-    { label: 'Pending Payments', count: rows.filter((row) => row.status === 'Pending').length, tone: 'pending' },
-    { label: 'Failed Payments', count: rows.filter((row) => row.status === 'Failed').length, tone: 'failed' },
+    { label: 'Total Transactions', count: summary?.totalTransactions ?? rows.length, tone: 'total' },
+    {
+      label: 'Successful Payments',
+      count: summary?.successfulPayments ?? rows.filter((row) => row.status === 'Success').length,
+      tone: 'success',
+    },
+    {
+      label: 'Pending Payments',
+      count: summary?.pendingPayments ?? rows.filter((row) => row.status === 'Pending').length,
+      tone: 'pending',
+    },
+    {
+      label: 'Failed Payments',
+      count: summary?.failedPayments ?? rows.filter((row) => row.status === 'Failed').length,
+      tone: 'failed',
+    },
   ]
 
   return (
@@ -34,14 +75,17 @@ function PaymentSummary({ rows }) {
 }
 
 function PaymentProfile({ user }) {
-  const initials = user.name
-    .split(' ')
+  const initials = String(user.name || 'U')
+    .trim()
+    .split(/\s+/)
     .map((part) => part[0])
     .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
     <section className="payment-profile">
-      <div className="member-avatar" aria-hidden="true">{initials}</div>
+      <div className="member-avatar" aria-hidden="true">{initials || 'U'}</div>
       <div>
         <p className="member-name">{user.name}</p>
         <p className="payment-customer-type">Customer</p>
@@ -119,9 +163,9 @@ function PaymentFilters({ filters, setFilters, onReset, types, statuses }) {
 function getTableRows(tab, rows) {
   if (tab === 'Invoice logs') {
     return {
-      columns: ['S.no', 'Invoice ID', 'Transaction ID', 'Booking ID', 'Invoice Date', 'Amount', 'Status', 'Action'],
+      columns: ['S.no', 'Order / Invoice ID', 'Transaction ID', 'Booking ID', 'Invoice Date', 'Amount', 'Status', 'Action'],
       rows: rows.map((row) => ({
-        key: row.transaction,
+        key: row.rowKey,
         values: [row.invoice, row.transaction, row.bookingId, row.invoiceDate, `₹ ${row.amount}`, row.status],
         source: row,
       })),
@@ -131,16 +175,16 @@ function getTableRows(tab, rows) {
     return {
       columns: ['S.no', 'Transaction ID', 'Payment Method', 'Payment Status', 'Date & Time', 'Action'],
       rows: rows.map((row) => ({
-        key: row.transaction,
+        key: row.rowKey,
         values: [row.transaction, row.method, row.status, row.date],
         source: row,
       })),
     }
   }
   return {
-    columns: ['S.no', 'Transaction ID', 'Invoice ID', 'Payment Type', 'Amount', 'Payment method', 'Status', 'Date & Time', 'Action'],
+    columns: ['S.no', 'Transaction ID', 'Order / Invoice ID', 'Payment Type', 'Amount', 'Payment method', 'Status', 'Date & Time', 'Action'],
     rows: rows.map((row) => ({
-      key: row.transaction,
+      key: row.rowKey,
       values: [row.transaction, row.invoice, row.type, `₹ ${row.amount}`, row.method, row.status, row.date],
       source: row,
     })),
@@ -179,7 +223,7 @@ function PaymentActionMenu({ tab, row, onAction }) {
   )
 }
 
-function PaymentTable({ tab, rows, page, onAction }) {
+function PaymentTable({ tab, rows, page, loading, onAction }) {
   const table = getTableRows(tab, rows)
 
   return (
@@ -187,7 +231,7 @@ function PaymentTable({ tab, rows, page, onAction }) {
       <table className={`management-table payment-table payment-table--${tab === 'Payment History' ? 'history' : tab === 'Invoice logs' ? 'invoices' : 'logs'}`}>
         <thead><tr>{table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
         <tbody>
-          {table.rows.map(({ key, values, source }, index) => {
+          {!loading && table.rows.map(({ key, values, source }, index) => {
             const statusIndex = tab === 'Payment History' ? 5 : tab === 'Invoice logs' ? 5 : 2
             const dateIndex = tab === 'Payment History' ? 6 : tab === 'Payment logs' ? 3 : -1
             const transactionIndex = tab === 'Payment History' ? 0 : tab === 'Invoice logs' ? 1 : 0
@@ -215,7 +259,8 @@ function PaymentTable({ tab, rows, page, onAction }) {
               </tr>
             )
           })}
-          {table.rows.length === 0 && <tr><td className="empty-state" colSpan={table.columns.length}>No payment records match your filters.</td></tr>}
+          {loading && <tr><td className="empty-state" colSpan={table.columns.length}>Loading payment history...</td></tr>}
+          {!loading && table.rows.length === 0 && <tr><td className="empty-state" colSpan={table.columns.length}>No payment records found for this user.</td></tr>}
         </tbody>
       </table>
     </div>
@@ -229,7 +274,7 @@ function PaymentDetailsModal({ payment, onClose }) {
 
   const fields = [
     ['Transaction ID', payment.transaction],
-    ['Invoice ID', payment.invoice],
+    ['Order / Invoice ID', payment.invoice],
     ['Booking ID', payment.bookingId],
     ['Payment type', payment.type],
     ['Payment method', payment.method],
@@ -268,14 +313,14 @@ function downloadInvoice(payment) {
   const invoice = [
     'CITYSPACE - PAYMENT INVOICE',
     '--------------------------------',
-    `Invoice ID: ${payment.invoice}`,
+    `Order / Invoice ID: ${payment.invoice}`,
     `Transaction ID: ${payment.transaction}`,
     `Booking ID: ${payment.bookingId}`,
     `Invoice date: ${payment.invoiceDate}`,
     `Payment type: ${payment.type}`,
     `Payment method: ${payment.method}`,
     `Payment status: ${payment.status}`,
-    `Amount: INR ${payment.amount}`,
+    `Amount: ${payment.currency || 'INR'} ${payment.amount}`,
   ].join('\n')
   const url = URL.createObjectURL(new Blob([invoice], { type: 'text/plain;charset=utf-8' }))
   const link = document.createElement('a')
@@ -288,44 +333,116 @@ function downloadInvoice(payment) {
 function PaymentHistory() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { data } = useOutletContext()
-  const user = data.users.find((item) => item.id === userId)
-  const userPayments = useMemo(
-    () => data.payments.filter((payment) => payment.userId === userId),
-    [data.payments, userId],
-  )
+  const { data, loadingUsers } = useOutletContext()
+  const cachedUser = data.users.find((item) => item.id === userId)
+
+  const [fetchedUser, setFetchedUser] = useState(null)
+  const [paymentSummary, setPaymentSummary] = useState(null)
+  const [rawPayments, setRawPayments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState(tabs[0])
   const [filters, setFilters] = useState(initialFilters)
   const [page, setPage] = useState(1)
   const [selectedPayment, setSelectedPayment] = useState(null)
-  const types = useMemo(() => {
-    const uniqueTypes = new Map()
-    data.payments.forEach((payment) => {
-      const normalizedType = payment.type.toLowerCase()
-      if (!uniqueTypes.has(normalizedType)) {
-        uniqueTypes.set(normalizedType, normalizedType.replace(/\b\w/g, (letter) => letter.toUpperCase()))
+
+  useEffect(() => {
+    let active = true
+    const loadPayments = async () => {
+      try {
+        setLoading(true)
+        setError('')
+        const [payRes, userRes] = await Promise.allSettled([
+          getUserPayments(userId),
+          cachedUser ? Promise.resolve(null) : getUserDetails(userId),
+        ])
+        if (!active) return
+
+        if (userRes.status === 'fulfilled' && userRes.value?.data) {
+          setFetchedUser(mapAdminUser(userRes.value.data))
+        }
+
+        if (payRes.status === 'fulfilled' && payRes.value?.data) {
+          const payload = payRes.value.data
+          setPaymentSummary({
+            totalTransactions: payload.totalTransactions,
+            successfulPayments: payload.successfulPayments,
+            pendingPayments: payload.pendingPayments,
+            failedPayments: payload.failedPayments,
+          })
+          setRawPayments(Array.isArray(payload.payments) ? payload.payments : [])
+        } else if (payRes.status === 'rejected') {
+          setError(
+            payRes.reason?.response?.data?.message ||
+              payRes.reason?.message ||
+              'Failed to load payment history.'
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadPayments()
+    return () => {
+      active = false
+    }
+  }, [userId, cachedUser])
+
+  const user = cachedUser || fetchedUser
+
+  const userPayments = useMemo(() => {
+    return rawPayments.map((p, idx) => {
+      const { dateLabel, invoiceDate, dateKey } = formatPaymentDate(p.paymentDate)
+      const paymentType = p.paymentType || 'Online'
+      return {
+        rowKey: p.paymentId || `${p.bookingId || 'pay'}-${idx}`,
+        transaction: p.razorpayPaymentId || p.paymentId || '-',
+        invoice: p.razorpayOrderId || p.paymentId || '-',
+        bookingId: p.bookingId || '-',
+        type: paymentType,
+        method: paymentType,
+        amount: p.amount ?? 0,
+        currency: p.currency || 'INR',
+        status: normalizePaymentStatus(p.paymentStatus),
+        date: dateLabel,
+        invoiceDate,
+        dateKey,
       }
     })
-    return [...uniqueTypes.values()]
-  }, [data.payments])
-  const statuses = useMemo(() => [...new Set(data.payments.map((payment) => payment.status))], [data.payments])
+  }, [rawPayments])
+
+  const types = useMemo(
+    () => [...new Set(userPayments.map((payment) => payment.type).filter(Boolean))],
+    [userPayments]
+  )
+  const statuses = useMemo(
+    () => [...new Set(userPayments.map((payment) => payment.status).filter(Boolean))],
+    [userPayments]
+  )
+
   const visibleRows = useMemo(() => {
     const query = filters.search.trim().toLowerCase()
 
     return userPayments.filter((row) => {
       const searchableFields = [row.transaction, row.invoice, row.bookingId, row.type, row.method, row.status, row.date]
-      const matchesSearch = searchableFields.some((value) => value.toLowerCase().includes(query))
+      const matchesSearch =
+        !query ||
+        searchableFields.some((value) => String(value || '').toLowerCase().includes(query))
       const date = row.dateKey
-      const matchesFromDate = !filters.fromDate || date >= filters.fromDate
-      const matchesToDate = !filters.toDate || date <= filters.toDate
+      const matchesFromDate = !filters.fromDate || (date && date >= filters.fromDate)
+      const matchesToDate = !filters.toDate || (date && date <= filters.toDate)
 
-      return matchesSearch
-        && (filters.type === 'All' || row.type.toLowerCase() === filters.type.toLowerCase())
-        && (filters.status === 'All' || row.status === filters.status)
-        && matchesFromDate
-        && matchesToDate
+      return (
+        matchesSearch &&
+        (filters.type === 'All' || row.type.toLowerCase() === filters.type.toLowerCase()) &&
+        (filters.status === 'All' || row.status === filters.status) &&
+        matchesFromDate &&
+        matchesToDate
+      )
     })
   }, [filters, userPayments])
+
   const pageCount = Math.max(1, Math.ceil(visibleRows.length / ROWS_PER_PAGE))
   const pagedRows = visibleRows.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE)
 
@@ -352,23 +469,32 @@ function PaymentHistory() {
     }
   }
 
-  if (!user) {
+  if (!loadingUsers && !loading && !user) {
     return <Navigate to="/users" replace />
+  }
+
+  if (!user) {
+    return (
+      <main className="payment-page">
+        <p className="empty-state">Loading payment records...</p>
+      </main>
+    )
   }
 
   return (
     <main className="payment-page">
       <button
         className="history-back-button"
-        onClick={() => navigate(`/users/details/${user.id}`)}
+        onClick={() => navigate(`/users/details/${encodeURIComponent(user.id)}`)}
         type="button"
       >
         Back to User Details
       </button>
       <h1 className="page-heading">Payment History</h1>
       <p className="page-subtitle">Payment records for {user.name}.</p>
+      {error && <p className="details-message" role="alert">{error}</p>}
       <PaymentProfile user={user} />
-      <PaymentSummary rows={userPayments} />
+      <PaymentSummary summary={paymentSummary} rows={userPayments} />
       <nav className="history-tabs" aria-label="Payment records">
         {tabs.map((tab) => (
           <button
@@ -389,7 +515,13 @@ function PaymentHistory() {
         statuses={statuses}
         types={types}
       />
-      <PaymentTable onAction={handleAction} page={page} rows={pagedRows} tab={activeTab} />
+      <PaymentTable
+        loading={loading}
+        onAction={handleAction}
+        page={page}
+        rows={pagedRows}
+        tab={activeTab}
+      />
       <nav aria-label="Payment records pagination" className="payment-pagination">
         <span>
           {visibleRows.length === 0

@@ -1,12 +1,7 @@
 
 import axiosClient from "./axios.js";
 
-const backendOrigin = new URL(
-  import.meta.env.VITE_ADMIN_API_URL ||
-  "http://localhost:8080/api/admin"
-).origin;
-
-const API_URL = `${backendOrigin}/api/total-vendors`;
+const API_URL = "/api/total-vendors";
 
 export async function getTotalVendorsOverview(period, { signal } = {}) {
 

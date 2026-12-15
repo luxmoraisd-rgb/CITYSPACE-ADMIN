@@ -3,9 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import "./PaymentNavigation.css";
 
 const paymentRoutes = [
-  { label: "Transactions", path: "/admin/dashboard/payment-management/transactions" },
-  { label: "Successful Payments", path: "/admin/dashboard/payment-management/successful-payments" },
-  { label: "Failed Payments", path: "/admin/dashboard/payment-management/failed-payments" },
+  { label: "Transactions", path: "/dashboard/payment-management/transactions" },
+  { label: "Successful Payments", path: "/dashboard/payment-management/successful-payments" },
+  { label: "Failed Payments", path: "/dashboard/payment-management/failed-payments" },
 ];
 
 function PaymentNavigation() {

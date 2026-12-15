@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import AdminLogin from "../LogIn/login.jsx";
+import citySpaceLogo from "../../../assets/cityspace-logo.png";
 import {
   requestPasswordReset,
   resendAdminOtp,
@@ -14,15 +15,6 @@ const RESEND_COOLDOWN_SECONDS = 30;
 const OTPVerification = ({ children }) => {
   return <div className="otp-page">{children}</div>;
 };
-
-// Breadcrumb
-OTPVerification.Breadcrumb = () => (
-  <div className="otp-breadcrumb">
-    <span>Admin</span>
-    <span>/</span>
-    <strong>Authentication &amp; Security</strong>
-  </div>
-);
 
 // Email Badge
 OTPVerification.EmailBadge = ({ email }) => {
@@ -115,15 +107,6 @@ OTPVerification.Timer = ({ seconds }) => {
   );
 };
 
-// Security Message
-OTPVerification.SecurityMessage = () => (
-  <div className="otp-security-message">
-    <span className="security-icon">♢</span>
-    <span className="security-divider"></span>
-    <p>Never share your verification code.</p>
-  </div>
-);
-
 // OTP Form
 OTPVerification.Form = function OTPForm({
   email = "",
@@ -201,10 +184,15 @@ OTPVerification.Form = function OTPForm({
     setLoading(true);
 
     try {
+      let response;
       if (onVerify) {
-        await onVerify(otp.join(""), currentEmail);
+        response = await onVerify(otp.join(""), currentEmail);
       } else {
-        await verifyAdminOtp(currentEmail, otp.join(""));
+        response = await verifyAdminOtp(currentEmail, otp.join(""));
+      }
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Invalid OTP. Please try again.");
       }
 
       setSuccess("OTP verified successfully!");
@@ -293,118 +281,122 @@ OTPVerification.Form = function OTPForm({
 
   return (
     <section className="otp-card">
-      <button
-        type="button"
-        className="otp-back-button"
-        onClick={onBack}
-      >
-        ← {backLabel}
-      </button>
-
-      <div className="otp-heading">
-        <h1>OTP Verification</h1>
-        <p>Enter the 6-digit code sent to your email.</p>
+      <div className="auth-logo-banner">
+        <img src={citySpaceLogo} alt="CitySpace" />
       </div>
 
-      <OTPVerification.EmailBadge email={currentEmail} />
+      <div className="otp-card-content">
+        <button
+          type="button"
+          className="otp-back-button"
+          onClick={onBack}
+        >
+          ← {backLabel}
+        </button>
 
-      {demoMode && (
-        <p className="otp-demo-notice" role="note">
-          Development demo: the code is printed in the browser console.
-        </p>
-      )}
+        <div className="otp-heading">
+          <h1>OTP Verification</h1>
+          <p>Enter the 6-digit code sent to your email.</p>
+        </div>
 
-      {editEmail ? (
-        <form className="otp-email-edit" onSubmit={handleChangeEmail}>
-          <label htmlFor="new-email">New email address</label>
+        <OTPVerification.EmailBadge email={currentEmail} />
 
-          <input
-            id="new-email"
-            type="email"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            required
-          />
+        {demoMode && (
+          <p className="otp-demo-notice" role="note">
+            Development demo: the code is printed in the browser console.
+          </p>
+        )}
 
-          <div className="otp-email-actions">
-            <button
-              type="button"
-              onClick={() => setEditEmail(false)}
-              disabled={resending}
-            >
-              Cancel
-            </button>
+        {editEmail ? (
+          <form className="otp-email-edit" onSubmit={handleChangeEmail}>
+            <label htmlFor="new-email">New email address</label>
 
-            <button type="submit" disabled={resending}>
-              {resending ? "Sending..." : "Update Email"}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <>
-          <form onSubmit={handleVerify}>
-            <OTPVerification.Inputs
-              otp={otp}
-              setOtp={(value) => {
-                setOtp(value);
-                setError("");
-                setSuccess("");
-              }}
-              inputRefs={inputRefs}
-              disabled={loading}
+            <input
+              id="new-email"
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              required
             />
 
-            <OTPVerification.Timer seconds={seconds} />
-
-            {error && <p className="otp-error">{error}</p>}
-            {success && <p className="otp-success">{success}</p>}
-
-            <button
-              type="submit"
-              className="otp-verify-button"
-              disabled={loading || seconds === 0}
-            >
-              {loading ? "Verifying..." : "Verify Code"}
-            </button>
-          </form>
-
-          <div className="otp-resend-section">
-            <p>
-              Didn’t receive the code?{" "}
-
+            <div className="otp-email-actions">
               <button
                 type="button"
-                className="otp-resend-link"
-                disabled={resendSeconds > 0 || resending}
-                onClick={handleResend}
-              >
-                {resending
-                  ? "Sending..."
-                  : resendSeconds > 0
-                    ? `Resend code (${resendSeconds}s)`
-                    : "Resend code"}
-              </button>
-            </p>
-
-            {allowChangeEmail && (
-              <button
-                type="button"
-                className="change-email-link"
+                onClick={() => setEditEmail(false)}
                 disabled={resending}
-                onClick={() => {
-                  setEditEmail(true);
+              >
+                Cancel
+              </button>
+
+              <button type="submit" disabled={resending}>
+                {resending ? "Sending..." : "Update Email"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <form onSubmit={handleVerify}>
+              <OTPVerification.Inputs
+                otp={otp}
+                setOtp={(value) => {
+                  setOtp(value);
                   setError("");
                   setSuccess("");
                 }}
-              >
-                Change email address
-              </button>
-            )}
-          </div>
-        </>
-      )}
+                inputRefs={inputRefs}
+                disabled={loading}
+              />
 
-      <OTPVerification.SecurityMessage />
+              <OTPVerification.Timer seconds={seconds} />
+
+              {error && <p className="otp-error">{error}</p>}
+              {success && <p className="otp-success">{success}</p>}
+
+              <button
+                type="submit"
+                className="otp-verify-button"
+                disabled={loading || seconds === 0}
+              >
+                {loading ? "Verifying..." : "Verify Code"}
+              </button>
+            </form>
+
+            <div className="otp-resend-section">
+              <p>
+                Didn’t receive the code?{" "}
+
+                <button
+                  type="button"
+                  className="otp-resend-link"
+                  disabled={resendSeconds > 0 || resending}
+                  onClick={handleResend}
+                >
+                  {resending
+                    ? "Sending..."
+                    : resendSeconds > 0
+                      ? `Resend code (${resendSeconds}s)`
+                      : "Resend code"}
+                </button>
+              </p>
+
+              {allowChangeEmail && (
+                <button
+                  type="button"
+                  className="change-email-link"
+                  disabled={resending}
+                  onClick={() => {
+                    setEditEmail(true);
+                    setError("");
+                    setSuccess("");
+                  }}
+                >
+                  Change email address
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 };
@@ -412,7 +404,6 @@ OTPVerification.Form = function OTPForm({
 // Content
 OTPVerification.Content = ({ children }) => (
   <main className="otp-main-content">
-    <OTPVerification.Breadcrumb />
     {children}
   </main>
 );

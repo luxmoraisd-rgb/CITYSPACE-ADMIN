@@ -6,9 +6,11 @@
 }
 
 .forgot-page {
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  background: #fff;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fcf9f2;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -17,7 +19,7 @@
 .fp-layout {
   display: flex;
   width: 100%;
-  min-height: 100vh;
+  height: 100%;
   overflow: hidden;
   background: white;
 }
@@ -27,34 +29,13 @@
 .fp-main-content {
   flex: 1;
   min-width: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 68px 30px;
-  background: linear-gradient(
-    115deg,
-    #d0f6fa 0%,
-    #e9eeea 50%,
-    #ffded1 100%
-  );
-}
-
-/* Breadcrumb */
-
-.fp-breadcrumb {
-  width: 100%;
-  max-width: 660px;
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  color: #7d898d;
-  font-size: 12px;
-  margin-bottom: 44px;
-}
-
-.breadcrumb-active {
-  color: #004b40;
+  justify-content: center;
+  padding: clamp(20px, 4vh, 40px) 16px;
+  background: #fcf9f2;
 }
 
 /* Forgot Password Card */
@@ -62,10 +43,44 @@
 .fp-card {
   width: 100%;
   max-width: 500px;
-  padding: 38px 37px 40px;
+  padding: 0;
+  overflow: hidden;
   background: #fff;
-  border-radius: 15px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.015);
+  border: 1px solid #ebe2ce;
+  border-radius: 18px;
+  box-shadow: 0 20px 48px rgba(43, 27, 14, 0.08);
+}
+
+.fp-card-content {
+  padding: 28px 32px 30px;
+}
+
+.fp-card > .auth-logo-banner {
+  border-radius: 0;
+  padding: 12px 18px;
+  margin-bottom: 0;
+}
+
+.fp-card > .auth-logo-banner img {
+  height: 54px;
+}
+
+.auth-logo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(165deg, #2b1b0e 0%, #3a2614 60%, #221409 100%);
+  border-radius: 12px;
+  padding: 10px 18px;
+  margin-bottom: 14px;
+}
+
+.auth-logo-banner img {
+  height: 36px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Back Button */
@@ -76,14 +91,14 @@
   gap: 10px;
   border: none;
   background: none;
-  color: #005747;
+  color: #855204;
   font-size: 14px;
   cursor: pointer;
-  margin-bottom: 25px;
+  margin-bottom: 12px;
 }
 
 .back-to-login:hover {
-  color: #00866d;
+  color: #b4770b;
 }
 
 .back-arrow {
@@ -93,33 +108,33 @@
 /* Heading */
 
 .fp-heading h1 {
-  font-size: 31px;
+  font-size: clamp(24px, 2.5vw, 28px);
   font-weight: 700;
   color: #101416;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .fp-heading p {
   color: #647080;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .fp-demo-notice {
-  margin-top: 16px;
-  padding: 10px 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
   border: 1px solid #f1dfae;
   border-radius: 8px;
   background: #fff9e9;
   color: #76580d;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* Form */
 
 .fp-form {
-  margin-top: 27px;
+  margin-top: 16px;
 }
 
 .fp-input-group {
@@ -149,8 +164,8 @@
 }
 
 .fp-input-wrapper:focus-within {
-  border-color: #00604d;
-  box-shadow: 0 0 0 3px rgba(0, 96, 77, 0.08);
+  border-color: #b4770b;
+  box-shadow: 0 0 0 3px rgba(180, 119, 11, 0.14);
 }
 
 .email-icon {
@@ -186,9 +201,9 @@
   height: 43px;
   width: 100%;
   margin-top: 20px;
-  background: #005445;
+  background: linear-gradient(135deg, #c98614, #855204);
   color: white;
-  border: 1px solid #004536;
+  border: 1px solid #6c4203;
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
@@ -197,7 +212,7 @@
 }
 
 .send-reset-button:hover {
-  background: #00705a;
+  background: linear-gradient(135deg, #b4770b, #6c4203);
   transform: translateY(-1px);
 }
 
@@ -212,26 +227,20 @@
   font-weight: 400;
 }
 
-/* Info Message */
-
-.fp-info-message {
+.support-button {
   display: flex;
-  align-items: center;
-  gap: 13px;
-  min-height: 50px;
-  width: 100%;
-  padding: 12px 17px;
-  margin-top: 19px;
-  border-radius: 10px;
-  background: #e2faf3;
-  color: #24463e;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 14px 0 0 auto;
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #855204;
+  cursor: pointer;
 }
 
-.info-icon {
-  font-size: 20px;
-  color: #42c9aa;
+.support-button:hover {
+  background: #fef9ec;
+  color: #b4770b;
 }
 
 /* Error and Success */
@@ -259,56 +268,23 @@
   font-size: 17px;
 }
 
-/* Divider */
-
-.fp-divider {
-  height: 1px;
-  width: 100%;
-  background: #e1e5e9;
-  margin: 25px 0;
-}
-
-/* Contact Support */
-
-.fp-support {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #77818f;
-  font-size: 12px;
-}
-
-.support-icon {
-  font-size: 17px;
-  margin-right: 4px;
-}
-
-.fp-support button {
-  border: none;
-  background: none;
-  color: #005747;
-  text-decoration: underline;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.fp-support button:hover {
-  color: #00866d;
-}
-
 /* Tablet */
 
 @media (max-width: 900px) {
   .fp-main-content {
-    padding: 55px 20px;
+    padding: 20px;
   }
 
   .fp-card {
-    padding: 32px 25px;
+    padding: 0;
+  }
+
+  .fp-card-content {
+    padding: 24px 22px;
   }
 
   .fp-heading h1 {
-    font-size: 28px;
+    font-size: 26px;
   }
 }
 
@@ -316,18 +292,16 @@
 
 @media (max-width: 650px) {
   .fp-main-content {
-    padding: 72px 15px 30px;
-    min-height: calc(100vh - 100px);
-  }
-
-  .fp-breadcrumb {
-    margin-bottom: 25px;
+    padding: 20px 14px;
   }
 
   .fp-card {
     max-width: 100%;
-    padding: 28px 20px;
     border-radius: 12px;
+  }
+
+  .fp-card-content {
+    padding: 24px 20px;
   }
 
   .fp-heading h1 {
@@ -338,16 +312,17 @@
     font-size: 14px;
   }
 
-  .fp-info-message {
-    font-size: 12px;
-  }
 }
 
 /* Small Mobile */
 
 @media (max-width: 380px) {
   .fp-card {
-    padding: 23px 15px;
+    border-radius: 12px;
+  }
+
+  .fp-card-content {
+    padding: 22px 16px;
   }
 
   .fp-heading h1 {
@@ -359,7 +334,4 @@
     padding: 0 10px;
   }
 
-  .fp-support {
-    flex-wrap: wrap;
-  }
 }

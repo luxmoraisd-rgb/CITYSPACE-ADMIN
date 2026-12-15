@@ -3,52 +3,22 @@ import Navbar from "../../../NavBar/Navbar/navbar.jsx";
 import { dashboardCategories } from "../managementData.js";
 import "./BookingDashboard.css";
 
-const RANGE_DATA = {
-  "7 days": {
-    total: 12,
-    change: "3.6%",
-    summary: { confirmed: 9, cancelled: 1, perDay: 2 },
-    bars: [
-      [1, 0, 0], [1, 0, 0], [1, 1, 0],
-      [2, 0, 1], [1, 0, 0], [1, 0, 1],
-      [2, 0, 0],
-    ],
-  },
-  "30 days": {
-    total: 42,
-    change: "8.2%",
-    summary: { confirmed: 32, cancelled: 4, perDay: 1.4 },
-    bars: [
-      [5, 1, 1], [5, 0, 1], [4, 1, 1],
-      [5, 0, 1], [4, 1, 1], [5, 0, 1],
-      [4, 1, 0],
-    ],
-  },
-  "90 days": {
-    total: 126,
-    change: "12.4%",
-    summary: { confirmed: 94, cancelled: 12, perDay: 1.4 },
-    bars: [
-      [14, 2, 3], [13, 1, 3], [14, 2, 3],
-      [13, 2, 3], [14, 1, 3], [13, 2, 3],
-      [13, 2, 2],
-    ],
-  },
+const EMPTY_RANGE = {
+  total: 0,
+  change: "0%",
+  summary: { confirmed: 0, cancelled: 0, perDay: 0 },
+  bars: [],
 };
 
-const vendorData = [
-  { name: "Catering", value: 34 },
-  { name: "Decor", value: 64 },
-  { name: "Photography", value: 25 },
-  { name: "Venues", value: 74 },
-  { name: "Music & DJ", value: 15 },
-];
+const RANGE_DATA = {
+  "7 days": EMPTY_RANGE,
+  "30 days": EMPTY_RANGE,
+  "90 days": EMPTY_RANGE,
+};
 
-const statusData = [
-  { name: "Confirmed", value: 34 },
-  { name: "Cancelled", value: 84 },
-  { name: "Per day", value: 35 },
-];
+const vendorData = [];
+
+const statusData = [];
 
 function RangeSelector({ value, onChange }) {
   return (
@@ -80,7 +50,10 @@ function Legend() {
 
 function BookingChart({ data, range }) {
   const [hovered, setHovered] = useState(null);
-  const maxBarTotal = Math.max(...data.bars.map((bar) => bar.reduce((sum, value) => sum + value, 0)));
+  const maxBarTotal = Math.max(
+    1,
+    ...data.bars.map((bar) => bar.reduce((sum, value) => sum + value, 0))
+  );
 
   return (
     <section className="booking-chart">

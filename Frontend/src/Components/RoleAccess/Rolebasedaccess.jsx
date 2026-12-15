@@ -1,42 +1,46 @@
-import { useMemo, useState } from "react";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import LogoutIcon from "@mui/icons-material/Logout";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import SearchIcon from "@mui/icons-material/Search";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import PersonIcon from "@mui/icons-material/Person";
 import CloseIcon from "@mui/icons-material/Close";
+import {
+  createAdmin as createAdminApi,
+  createRole as createRoleApi,
+  deleteAdminAccount,
+  deleteRole as deleteRoleApi,
+  getAllAdmins,
+  getAllPermissions,
+  getAllRoles,
+  updateAdminAccount,
+  updateAdminStatus,
+  updateRole as updateRoleApi,
+} from "../../Api/roleAccessApi";
+import "./Rolebasedaccess.css";
 
-const Bell = ({ size = 18, ...props }) => <NotificationsNoneIcon sx={{ fontSize: size }} {...props} />;
-const LogOut = ({ size = 18, ...props }) => <LogoutIcon sx={{ fontSize: size }} {...props} />;
 const Plus = ({ size = 18, ...props }) => <AddIcon sx={{ fontSize: size }} {...props} />;
-const Search = ({ size = 18, ...props }) => <SearchIcon sx={{ fontSize: size }} {...props} />;
 const ShieldCheck = ({ size = 18, ...props }) => <VerifiedUserIcon sx={{ fontSize: size }} {...props} />;
 const UserRound = ({ size = 18, ...props }) => <PersonIcon sx={{ fontSize: size }} {...props} />;
 const X = ({ size = 18, ...props }) => <CloseIcon sx={{ fontSize: size }} {...props} />;
-import "./Rolebasedaccess.css";
 
-const modules = [
-  "User Management",
-  "Vendor Management",
-  "Booking Management",
-  "Payments & Refunds",
-  "Analytics & Reports",
-  "Security Settings",
-];
+const extractError = (err, fallback) => {
+  const data = err?.response?.data;
+  if (typeof data === "string" && data.trim()) return data;
+  if (data?.message) return data.message;
+  return err?.message || fallback;
+};
 
-const defaultRoles = [
-  { id: "super", name: "Super Admin", permissions: modules.map(() => true) },
-  { id: "operations", name: "Operations Admin", permissions: [true, true, true, false, true, false] },
-  { id: "finance", name: "Finance Admin", permissions: [false, false, false, true, true, false] },
-  { id: "support", name: "Support Admin", permissions: [true, false, true, false, false, false] },
-];
-
-const defaultAdmins = [
-  { id: 1, name: "Daniel Kim", email: "daniel.kim@cityspace.com", role: "Super Admin", active: true },
-  { id: 2, name: "Sarah Chen", email: "sarah.chen@cityspace.com", role: "Operations Admin", active: true },
-  { id: 3, name: "Michael Tan", email: "michael.tan@cityspace.com", role: "Finance Admin", active: true },
-];
+const formatTimestamp = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 function Modal({ title, onClose, children }) {
   return (
@@ -59,225 +63,596 @@ function Modal({ title, onClose, children }) {
   );
 }
 
-export default function RoleBasedAccess({ onLogout }) {
-  const [roles, setRoles] = useState(defaultRoles);
-  const [admins, setAdmins] = useState(defaultAdmins);
+export default function RoleBasedAccess({ onAccessChanged }) {
+  const [roles, setRoles] = useState([]);
+  const [permissions, setPermissions] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
   const [activeTab, setActiveTab] = useState("roles");
-  const [search, setSearch] = useState("");
   const [modal, setModal] = useState("");
+  const [editingRoleId, setEditingRoleId] = useState(null);
   const [roleName, setRoleName] = useState("");
-  const [rolePermissions, setRolePermissions] = useState([]);
+  const [roleDescription, setRoleDescription] = useState("");
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState([]);
+
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
-  const [adminRole, setAdminRole] = useState(defaultRoles[0].name);
-  const [notice, setNotice] = useState("");
-  const [audit, setAudit] = useState([
-    "Daniel Kim signed in",
-    "Sarah Chen was assigned Operations Admin",
-    "Permissions were updated for Finance Admin",
-  ]);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminRoleId, setAdminRoleId] = useState("");
 
-  const filteredRoles = useMemo(
-    () => roles.filter((role) => role.name.toLowerCase().includes(search.trim().toLowerCase())),
-    [roles, search],
-  );
-  const filteredAdmins = useMemo(
-    () => admins.filter((admin) =>
-      `${admin.name} ${admin.email} ${admin.role}`.toLowerCase().includes(search.trim().toLowerCase()),
-    ),
-    [admins, search],
-  );
-  const filteredAudit = useMemo(
-    () => audit.filter((entry) => entry.toLowerCase().includes(search.trim().toLowerCase())),
-    [audit, search],
-  );
+  const [errorMessage, setErrorMessage] = useState("");
+  const [modalError, setModalError] = useState("");
+  const [sessionAudit, setSessionAudit] = useState([]);
 
-  const addAuditEntry = (message) => {
-    setAudit((entries) => [message, ...entries].slice(0, 20));
+  const loadRoleAccessData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErrorMessage("");
+      const [rolesRes, permissionsRes, adminsRes] = await Promise.all([
+        getAllRoles(),
+        getAllPermissions(),
+        getAllAdmins({ page: 0, size: 100 }),
+      ]);
+
+      const loadedRoles = Array.isArray(rolesRes.data) ? rolesRes.data : [];
+      const loadedPermissions = Array.isArray(permissionsRes.data) ? permissionsRes.data : [];
+      const loadedAdmins = Array.isArray(adminsRes.data?.admins)
+        ? adminsRes.data.admins
+        : Array.isArray(adminsRes.data)
+          ? adminsRes.data
+          : [];
+
+      setRoles(loadedRoles);
+      setPermissions(loadedPermissions);
+      setAdmins(loadedAdmins);
+
+      if (loadedRoles.length > 0 && !adminRoleId) {
+        setAdminRoleId(String(loadedRoles[0].roleId));
+      }
+    } catch (error) {
+      console.error("Failed to load role access data:", error);
+      setErrorMessage(extractError(error, "Failed to load role access data."));
+    } finally {
+      setLoading(false);
+    }
+  }, [adminRoleId]);
+
+  useEffect(() => {
+    loadRoleAccessData();
+  }, [loadRoleAccessData]);
+
+  const recordAudit = (message) => {
+    setSessionAudit((prev) => [
+      { text: message, time: formatTimestamp(new Date().toISOString()) },
+      ...prev,
+    ]);
   };
 
-  const togglePermission = (roleId, permissionIndex) => {
-    setRoles((currentRoles) => currentRoles.map((role) => {
-      if (role.id !== roleId || role.id === "super") return role;
-      const permissions = [...role.permissions];
-      permissions[permissionIndex] = !permissions[permissionIndex];
-      return { ...role, permissions };
-    }));
-    const role = roles.find((item) => item.id === roleId);
-    addAuditEntry(`Permissions updated for ${role?.name || "role"}`);
+  const auditEntries = useMemo(() => {
+    const derived = [];
+    roles.forEach((role) => {
+      if (role.updatedAt) {
+        derived.push({
+          text: `Role updated: ${role.roleName}`,
+          time: formatTimestamp(role.updatedAt),
+          sortKey: new Date(role.updatedAt).getTime(),
+        });
+      } else if (role.createdAt) {
+        derived.push({
+          text: `Role configured: ${role.roleName}`,
+          time: formatTimestamp(role.createdAt),
+          sortKey: new Date(role.createdAt).getTime(),
+        });
+      }
+    });
+    admins.forEach((admin) => {
+      const ts = admin.updatedAt || admin.createdAt;
+      if (ts) {
+        derived.push({
+          text: `Admin account (${admin.role || "ADMIN"}): ${admin.adminName || admin.email}`,
+          time: formatTimestamp(ts),
+          sortKey: new Date(ts).getTime(),
+        });
+      }
+    });
+    derived.sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0));
+    return [...sessionAudit, ...derived];
+  }, [roles, admins, sessionAudit]);
+
+  const isSuperAdminRole = (role) =>
+    String(role?.roleName || "").trim().toLowerCase() === "super admin";
+
+  const openCreateRoleModal = () => {
+    setEditingRoleId(null);
+    setRoleName("");
+    setRoleDescription("");
+    setSelectedPermissionIds([]);
+    setModalError("");
+    setModal("role");
   };
 
-  const createRole = (event) => {
+  const openEditRoleModal = (role) => {
+    setEditingRoleId(role.roleId);
+    setRoleName(role.roleName || "");
+    setRoleDescription(role.description || "");
+    setSelectedPermissionIds(
+      (role.permissions || []).map((perm) => perm.permissionId)
+    );
+    setModalError("");
+    setModal("role");
+  };
+
+  const handleSaveRole = async (event) => {
     event.preventDefault();
     const normalizedName = roleName.trim();
     if (!normalizedName) {
-      setNotice("Enter a role name.");
+      setModalError("Enter a role name.");
       return;
     }
-    if (roles.some((role) => role.name.toLowerCase() === normalizedName.toLowerCase())) {
-      setNotice("A role with that name already exists.");
-      return;
+
+    try {
+      setSaving(true);
+      setModalError("");
+      const payload = {
+        roleName: normalizedName,
+        description: roleDescription.trim() || null,
+        status: "ACTIVE",
+        permissionIds: selectedPermissionIds,
+      };
+
+      if (editingRoleId) {
+        await updateRoleApi(editingRoleId, payload);
+        recordAudit(`Role updated: ${normalizedName}`);
+      } else {
+        await createRoleApi(payload);
+        recordAudit(`Role created: ${normalizedName}`);
+      }
+
+      setEditingRoleId(null);
+      setRoleName("");
+      setRoleDescription("");
+      setSelectedPermissionIds([]);
+      setModal("");
+      await loadRoleAccessData();
+      onAccessChanged?.();
+    } catch (error) {
+      setModalError(
+        extractError(
+          error,
+          editingRoleId ? "Failed to update role." : "Failed to create role."
+        )
+      );
+    } finally {
+      setSaving(false);
     }
-    setRoles((currentRoles) => [
-      ...currentRoles,
-      {
-        id: `role-${Date.now()}`,
-        name: normalizedName,
-        permissions: modules.map((_, index) => rolePermissions.includes(index)),
-      },
-    ]);
-    addAuditEntry(`Role created: ${normalizedName}`);
-    setRoleName("");
-    setRolePermissions([]);
-    setNotice("");
-    setModal("");
   };
 
-  const createAdmin = (event) => {
+  const handleDeleteRole = async (role) => {
+    if (isSuperAdminRole(role) || saving) return;
+    if (!window.confirm(`Delete role "${role.roleName}"?`)) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setErrorMessage("");
+      await deleteRoleApi(role.roleId);
+      recordAudit(`Role deleted: ${role.roleName}`);
+      await loadRoleAccessData();
+      onAccessChanged?.();
+    } catch (error) {
+      setErrorMessage(extractError(error, "Failed to delete role."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCreateAdmin = async (event) => {
     event.preventDefault();
+    const trimmedName = adminName.trim();
     const normalizedEmail = adminEmail.trim().toLowerCase();
-    if (!adminName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setNotice("Enter a name and a valid email address.");
+    if (!trimmedName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setModalError("Enter a valid full name and email address.");
       return;
     }
-    if (admins.some((admin) => admin.email.toLowerCase() === normalizedEmail)) {
-      setNotice("An administrator with that email already exists.");
+    if (!adminPassword || adminPassword.length < 8) {
+      setModalError("Password must be at least 8 characters.");
       return;
     }
-    setAdmins((currentAdmins) => [
-      ...currentAdmins,
-      {
-        id: Date.now(),
-        name: adminName.trim(),
+    const chosenRole = roles.find((item) => String(item.roleId) === String(adminRoleId));
+    if (!chosenRole) {
+      setModalError("Select an active role.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setModalError("");
+      await createAdminApi({
+        adminName: trimmedName,
         email: normalizedEmail,
-        role: adminRole,
-        active: true,
-      },
-    ]);
-    addAuditEntry(`Administrator invited: ${normalizedEmail}`);
-    setAdminName("");
-    setAdminEmail("");
-    setNotice("");
-    setModal("");
+        password: adminPassword,
+        emailVerified: true,
+        roleId: chosenRole.roleId,
+        role: chosenRole.roleName,
+        status: "ACTIVE",
+      });
+      recordAudit(`Administrator added: ${normalizedEmail} (${chosenRole.roleName})`);
+      setAdminName("");
+      setAdminEmail("");
+      setAdminPassword("");
+      setModal("");
+      await loadRoleAccessData();
+    } catch (error) {
+      setModalError(extractError(error, "Failed to add administrator."));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleAdmin = (admin) => {
-    setAdmins((currentAdmins) => currentAdmins.map((item) =>
-      item.id === admin.id ? { ...item, active: !item.active } : item,
-    ));
-    addAuditEntry(`${admin.name} ${admin.active ? "deactivated" : "activated"}`);
+  const toggleAdminStatus = async (admin) => {
+    const isActive = String(admin.status || "").toUpperCase() === "ACTIVE";
+    const nextStatus = isActive ? "INACTIVE" : "ACTIVE";
+    try {
+      setSaving(true);
+      setErrorMessage("");
+      await updateAdminStatus(admin.adminId, nextStatus);
+      recordAudit(
+        `${admin.adminName || admin.email} marked ${nextStatus.toLowerCase()}`
+      );
+      await loadRoleAccessData();
+      onAccessChanged?.();
+    } catch (error) {
+      setErrorMessage(extractError(error, "Failed to update administrator status."));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const deleteAdmin = (admin) => {
-    setAdmins((currentAdmins) => currentAdmins.filter((item) => item.id !== admin.id));
-    addAuditEntry(`Administrator removed: ${admin.email}`);
+  const handleAdminRoleChange = async (admin, newRoleId) => {
+    const selectedRole = roles.find((item) => String(item.roleId) === String(newRoleId));
+    if (!selectedRole) return;
+    try {
+      setSaving(true);
+      setErrorMessage("");
+      await updateAdminAccount(admin.adminId, {
+        adminName: admin.adminName || admin.email,
+        email: admin.email,
+        roleId: selectedRole.roleId,
+        role: selectedRole.roleName,
+        status: admin.status || "ACTIVE",
+      });
+      recordAudit(
+        `Changed role for ${admin.adminName || admin.email} to ${selectedRole.roleName}`
+      );
+      await loadRoleAccessData();
+      onAccessChanged?.();
+    } catch (error) {
+      setErrorMessage(extractError(error, "Failed to update administrator role."));
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const removeAdmin = async (admin) => {
+    if (
+      !window.confirm(
+        `Remove administrator ${admin.adminName || admin.email}?`
+      )
+    ) {
+      return;
+    }
+    try {
+      setSaving(true);
+      setErrorMessage("");
+      await deleteAdminAccount(admin.adminId);
+      recordAudit(`Administrator removed: ${admin.email}`);
+      await loadRoleAccessData();
+    } catch (error) {
+      setErrorMessage(extractError(error, "Failed to remove administrator."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const activeAdminsCount = admins.filter(
+    (admin) => String(admin.status || "").toUpperCase() === "ACTIVE"
+  ).length;
 
   return (
     <main className="rba-app">
-      <header className="rba-topbar">
-        <div className="rba-breadcrumb"><span>Admin Portal</span><b>/</b><strong>Role Access</strong></div>
-        <div className="rba-top-actions">
-          <label className="rba-search rba-global-search">
-            <Search size={15} aria-hidden="true" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search roles and admins" />
-          </label>
-          <div className="rba-pop-wrap">
-            <button type="button" className="rba-icon-btn rba-bell" onClick={() => setNotificationsOpen((open) => !open)} aria-label="Notifications" aria-expanded={notificationsOpen}>
-              <Bell size={18} />
-            </button>
-            {notificationsOpen && <div className="rba-popover"><b>Notifications</b><p>You’re all caught up.</p></div>}
-          </div>
-          <span className="rba-profile"><span className="rba-profile-avatar"><UserRound size={18} /></span><b>Admin</b></span>
-          <button type="button" className="rba-icon-btn" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button>
-        </div>
-      </header>
-
-      <div className="rba-heading-row">
-        <div><h1>Role Access</h1><p>Manage administrator roles and permissions.</p></div>
-        <div className="rba-heading-actions">
-          <button type="button" className="rba-btn rba-btn-outline" onClick={() => { setNotice(""); setModal("admin"); }}><UserRound size={15} /> Invite Admin</button>
-          <button type="button" className="rba-btn rba-btn-primary" onClick={() => { setNotice(""); setModal("role"); }}><Plus size={16} /> Create Role</button>
-        </div>
-      </div>
-
       <section className="rba-stats" aria-label="Access statistics">
         {[
           ["Roles", roles.length],
           ["Administrators", admins.length],
-          ["Active admins", admins.filter((admin) => admin.active).length],
-          ["Modules", modules.length],
+          ["Active Admins", activeAdminsCount],
+          ["Modules", permissions.length],
         ].map(([label, value]) => (
           <article className="rba-stat" key={label}>
-            <span className="rba-stat-icon mint"><ShieldCheck size={18} /></span>
-            <div><small>{label}</small><strong>{value}</strong></div>
+            <span className="rba-stat-icon">
+              <ShieldCheck size={20} />
+            </span>
+            <div>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </div>
           </article>
         ))}
       </section>
 
-      <nav className="rba-tabs" aria-label="Access management views">
-        {[["roles", "Roles & Permissions"], ["admins", "Admin Users"], ["audit", "Audit Log"]].map(([id, label]) => (
-          <button type="button" key={id} className={activeTab === id ? "active" : ""} aria-current={activeTab === id ? "page" : undefined} onClick={() => setActiveTab(id)}>
-            {label}
-          </button>
-        ))}
-      </nav>
+      <div className="rba-toolbar">
+        <nav className="rba-tabs" aria-label="Access management views">
+          {[
+            ["roles", "Roles & Permissions"],
+            ["admins", "Admin Users"],
+            ["audit", "Audit Log"],
+          ].map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              className={activeTab === id ? "active" : ""}
+              aria-current={activeTab === id ? "page" : undefined}
+              onClick={() => setActiveTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
 
-      {notice && <p className="rba-notice" role="status">{notice}</p>}
+        <div className="rba-heading-actions">
+          <button
+            type="button"
+            className="rba-btn rba-btn-outline"
+            onClick={() => {
+              setModalError("");
+              if (!adminRoleId && roles.length > 0) {
+                setAdminRoleId(String(roles[0].roleId));
+              }
+              setModal("admin");
+            }}
+          >
+            <UserRound size={16} /> Invite Admin
+          </button>
+          <button
+            type="button"
+            className="rba-btn rba-btn-primary"
+            onClick={openCreateRoleModal}
+          >
+            <Plus size={17} /> Create Role
+          </button>
+        </div>
+      </div>
+
+      {errorMessage && (
+        <p className="rba-notice" role="alert">
+          {errorMessage}
+        </p>
+      )}
 
       {activeTab === "roles" && (
         <section className="rba-panel">
-          <div className="rba-panel-head"><h2>Role permissions</h2><p>Select permissions to update the role.</p></div>
+          <div className="rba-panel-head">
+            <h2>Roles &amp; Allowed Pages</h2>
+            <p>Each role only accesses the modules listed below.</p>
+          </div>
           <div className="rba-table-scroll">
-            <table className="rba-table rba-permission-table">
-              <thead><tr><th>Role</th>{modules.map((module) => <th key={module}>{module}</th>)}</tr></thead>
+            <table className="rba-table rba-roles-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Email</th>
+                  <th>Allowed Modules</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: "center" }}>Actions</th>
+                </tr>
+              </thead>
               <tbody>
-                {filteredRoles.map((role) => (
-                  <tr key={role.id}>
-                    <td><strong>{role.name}</strong></td>
-                    {modules.map((module, index) => (
-                      <td key={module}>
-                        <button
-                          type="button"
-                          className={`rba-permission ${role.permissions[index] ? "granted" : "denied"}`}
-                          aria-label={`${role.permissions[index] ? "Revoke" : "Grant"} ${module} for ${role.name}`}
-                          aria-pressed={role.permissions[index]}
-                          disabled={role.id === "super"}
-                          onClick={() => togglePermission(role.id, index)}
-                        >
-                          {role.permissions[index] ? "✓" : "—"}
-                        </button>
-                      </td>
-                    ))}
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="rba-empty">
+                      Loading roles and permissions...
+                    </td>
                   </tr>
-                ))}
-                {!filteredRoles.length && <tr><td colSpan={modules.length + 1} className="rba-empty">No matching roles.</td></tr>}
+                ) : roles.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="rba-empty">
+                      No roles created yet. Click &ldquo;+ Create Role&rdquo; to add one.
+                    </td>
+                  </tr>
+                ) : (
+                  roles.map((role) => {
+                    const locked = isSuperAdminRole(role);
+                    const grantedPermissions = Array.isArray(role.permissions)
+                      ? role.permissions
+                      : [];
+                    const assignedAdmins = admins.filter(
+                      (admin) =>
+                        String(admin.roleId) === String(role.roleId) ||
+                        String(admin.role || "").trim().toLowerCase() ===
+                          String(role.roleName || "").trim().toLowerCase()
+                    );
+                    const isActive =
+                      String(role.status || "ACTIVE").toUpperCase() === "ACTIVE";
+
+                    return (
+                      <tr key={role.roleId}>
+                        <td>
+                          <strong className="rba-role-name">{role.roleName}</strong>
+                          {role.description && (
+                            <small className="rba-role-desc">{role.description}</small>
+                          )}
+                        </td>
+                        <td>
+                          {assignedAdmins.length === 0 ? (
+                            <span className="rba-muted">-</span>
+                          ) : (
+                            <div className="rba-module-badges">
+                              {assignedAdmins.map((admin) => (
+                                <span
+                                  key={admin.adminId}
+                                  className="rba-admin-chip"
+                                  title={admin.adminName || admin.email}
+                                >
+                                  {admin.email}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          {grantedPermissions.length === 0 ? (
+                            <span className="rba-muted">No modules assigned</span>
+                          ) : (
+                            <div className="rba-module-badges">
+                              {grantedPermissions.map((perm) => (
+                                <span
+                                  key={perm.permissionId}
+                                  className="rba-module-badge"
+                                >
+                                  {perm.moduleName || perm.permissionName}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`rba-status${isActive ? "" : " inactive"}`}>
+                            <i />
+                            {isActive ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="rba-admin-actions">
+                          {locked ? (
+                            <span className="rba-muted">Fixed</span>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() => openEditRoleModal(role)}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={saving}
+                                onClick={() => handleDeleteRole(role)}
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
-          <p className="rba-hint">Super Admin permissions are fixed to protect administrator access.</p>
         </section>
       )}
 
       {activeTab === "admins" && (
-        <section className="rba-panel rba-admin-panel">
-          <div className="rba-panel-head"><h2>Administrator accounts</h2><button type="button" className="rba-btn rba-btn-primary" onClick={() => { setNotice(""); setModal("admin"); }}><Plus size={14} /> Invite Admin</button></div>
+        <section className="rba-panel">
+          <div className="rba-panel-head">
+            <h2>Administrator Accounts</h2>
+            <span>{admins.length} accounts</span>
+          </div>
           <div className="rba-table-scroll">
             <table className="rba-table">
-              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: "center" }}>Actions</th>
+                </tr>
+              </thead>
               <tbody>
-                {filteredAdmins.map((admin) => (
-                  <tr key={admin.id}>
-                    <td>{admin.name}</td><td className="rba-muted">{admin.email}</td><td>{admin.role}</td>
-                    <td><span className={`rba-status${admin.active ? "" : " inactive"}`}><i />{admin.active ? "Active" : "Inactive"}</span></td>
-                    <td className="rba-admin-actions">
-                      <button type="button" onClick={() => toggleAdmin(admin)}>{admin.active ? "Deactivate" : "Activate"}</button>
-                      <button type="button" onClick={() => deleteAdmin(admin)}>Remove</button>
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="rba-empty">
+                      Loading administrators...
                     </td>
                   </tr>
-                ))}
-                {!filteredAdmins.length && <tr><td colSpan="5" className="rba-empty">No matching administrators.</td></tr>}
+                ) : admins.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="rba-empty">
+                      No administrators found.
+                    </td>
+                  </tr>
+                ) : (
+                  admins.map((admin) => {
+                    const isActive =
+                      String(admin.status || "").toUpperCase() === "ACTIVE";
+                    const matchedRole = roles.find(
+                      (item) =>
+                        String(item.roleId) === String(admin.roleId) ||
+                        String(item.roleName || "").toLowerCase() ===
+                          String(admin.role || "").toLowerCase()
+                    );
+                    const selectValue = matchedRole ? String(matchedRole.roleId) : "";
+
+                    return (
+                      <tr key={admin.adminId}>
+                        <td>
+                          <strong>{admin.adminName || "-"}</strong>
+                        </td>
+                        <td className="rba-muted">{admin.email}</td>
+                        <td>
+                          <select
+                            aria-label={`Role for ${admin.adminName || admin.email}`}
+                            className="rba-inline-select"
+                            disabled={saving || roles.length === 0}
+                            value={selectValue}
+                            onChange={(event) =>
+                              handleAdminRoleChange(admin, event.target.value)
+                            }
+                          >
+                            {!matchedRole && (
+                              <option value="" disabled>
+                                {admin.role || "Unassigned"}
+                              </option>
+                            )}
+                            {roles.map((role) => (
+                              <option key={role.roleId} value={String(role.roleId)}>
+                                {role.roleName}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td>
+                          <span
+                            className={`rba-status${isActive ? "" : " inactive"}`}
+                          >
+                            <i />
+                            {isActive ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td className="rba-admin-actions">
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => toggleAdminStatus(admin)}
+                          >
+                            {isActive ? "Deactivate" : "Activate"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => removeAdmin(admin)}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -286,35 +661,169 @@ export default function RoleBasedAccess({ onLogout }) {
 
       {activeTab === "audit" && (
         <section className="rba-panel">
-          <div className="rba-panel-head"><h2>Recent activity</h2><span>{filteredAudit.length} events</span></div>
-          {filteredAudit.length ? (
-            <ol className="rba-audit-list">{filteredAudit.map((entry, index) => <li key={`${entry}-${index}`}>{entry}</li>)}</ol>
+          <div className="rba-panel-head">
+            <h2>Recent Activity</h2>
+            <span>{auditEntries.length} events</span>
+          </div>
+          {auditEntries.length ? (
+            <ol className="rba-audit-list">
+              {auditEntries.map((entry, index) => (
+                <li key={`${entry.text}-${index}`} className="rba-audit-item">
+                  <span>{entry.text}</span>
+                  {entry.time && <small className="rba-muted">{entry.time}</small>}
+                </li>
+              ))}
+            </ol>
           ) : (
-            <p className="rba-empty">No matching activity.</p>
+            <p className="rba-empty">No recent activity.</p>
           )}
         </section>
       )}
 
       {modal === "role" && (
-        <Modal title="Create role" onClose={() => setModal("")}>
-          <form className="rba-form" onSubmit={createRole}>
-            <label>Role name<input autoFocus maxLength={60} value={roleName} onChange={(event) => setRoleName(event.target.value)} required /></label>
-            <fieldset><legend>Permissions</legend>{modules.map((module, index) => <label className="rba-checkbox" key={module}><input type="checkbox" checked={rolePermissions.includes(index)} onChange={(event) => setRolePermissions((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} />{module}</label>)}</fieldset>
-            {notice && <p className="rba-notice" role="alert">{notice}</p>}
-            <button type="submit" className="rba-btn rba-btn-primary">Create role</button>
+        <Modal
+          title={editingRoleId ? "Edit role permissions" : "Create role"}
+          onClose={() => {
+            setEditingRoleId(null);
+            setModal("");
+          }}
+        >
+          <form className="rba-form" onSubmit={handleSaveRole}>
+            <label>
+              Role name
+              <input
+                autoFocus
+                maxLength={60}
+                value={roleName}
+                onChange={(event) => setRoleName(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Description
+              <input
+                maxLength={200}
+                value={roleDescription}
+                onChange={(event) => setRoleDescription(event.target.value)}
+                placeholder="Optional short description"
+              />
+            </label>
+            <fieldset>
+              <legend>Permissions</legend>
+              {permissions.map((perm) => (
+                <label className="rba-checkbox" key={perm.permissionId}>
+                  <input
+                    type="checkbox"
+                    checked={selectedPermissionIds.includes(perm.permissionId)}
+                    onChange={(event) =>
+                      setSelectedPermissionIds((current) =>
+                        event.target.checked
+                          ? [...current, perm.permissionId]
+                          : current.filter((id) => id !== perm.permissionId)
+                      )
+                    }
+                  />
+                  {perm.moduleName || perm.permissionName}
+                </label>
+              ))}
+            </fieldset>
+            {modalError && (
+              <p className="rba-notice" role="alert">
+                {modalError}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="rba-btn rba-btn-primary"
+              disabled={saving}
+            >
+              {saving
+                ? editingRoleId
+                  ? "Saving..."
+                  : "Creating..."
+                : editingRoleId
+                  ? "Save changes"
+                  : "Create role"}
+            </button>
           </form>
         </Modal>
       )}
 
       {modal === "admin" && (
         <Modal title="Invite administrator" onClose={() => setModal("")}>
-          <form className="rba-form" onSubmit={createAdmin}>
-            <label>Full name<input autoFocus maxLength={100} value={adminName} onChange={(event) => setAdminName(event.target.value)} required /></label>
-            <label>Email address<input type="email" maxLength={254} value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} required /></label>
-            <label>Role<select value={adminRole} onChange={(event) => setAdminRole(event.target.value)}>{roles.map((role) => <option key={role.id}>{role.name}</option>)}</select></label>
-            {notice && <p className="rba-notice" role="alert">{notice}</p>}
-            <button type="submit" className="rba-btn rba-btn-primary">Add administrator</button>
+          {roles.length === 0 ? (
+            <div className="rba-form">
+              <p className="rba-notice" role="status">
+                No roles exist yet. Create a role first so you can assign pages to this administrator.
+              </p>
+              <button
+                type="button"
+                className="rba-btn rba-btn-primary"
+                onClick={openCreateRoleModal}
+              >
+                <Plus size={16} /> Create Role First
+              </button>
+            </div>
+          ) : (
+            <form className="rba-form" onSubmit={handleCreateAdmin}>
+            <label>
+              Full name
+              <input
+                autoFocus
+                maxLength={100}
+                value={adminName}
+                onChange={(event) => setAdminName(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Email address
+              <input
+                type="email"
+                maxLength={254}
+                value={adminEmail}
+                onChange={(event) => setAdminEmail(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Password (minimum 8 characters)
+              <input
+                type="password"
+                minLength={8}
+                maxLength={128}
+                value={adminPassword}
+                onChange={(event) => setAdminPassword(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Role
+              <select
+                value={adminRoleId}
+                onChange={(event) => setAdminRoleId(event.target.value)}
+              >
+                {roles.map((role) => (
+                  <option key={role.roleId} value={role.roleId}>
+                    {role.roleName}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {modalError && (
+              <p className="rba-notice" role="alert">
+                {modalError}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="rba-btn rba-btn-primary"
+              disabled={saving}
+            >
+              {saving ? "Adding..." : "Add administrator"}
+            </button>
           </form>
+          )}
         </Modal>
       )}
     </main>

@@ -1,7 +1,19 @@
-.admin-shell {
+.user-management-area,
+.user-management-area *,
+.user-management-area *::before,
+.user-management-area *::after {
+  box-sizing: border-box;
+}
+
+.user-management-area {
+  width: 100%;
+  min-width: 0;
+}
+
+.user-management-area .admin-shell {
   display: flex;
-  min-height: 100vh;
-  background: #f1f5f7;
+  min-height: auto;
+  background: transparent;
 }
 
 .admin-main {
@@ -9,20 +21,19 @@
   flex: 1;
 }
 
-.admin-page-content {
+.user-management-area .admin-page-content {
   display: flex;
-  height: calc(100vh - 56px);
-  height: calc(100dvh - 56px);
+  height: auto;
   min-width: 0;
-  width: calc(100% - 48px);
-  max-width: 1280px;
+  width: 100%;
+  max-width: none;
   flex-direction: column;
-  margin: 28px auto;
-  overflow: hidden;
-  border: 1px solid #e4ebef;
-  border-radius: 12px;
+  margin: 0;
+  overflow: visible;
+  border: 1px solid #ebe2ce;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 8px 24px rgb(34 58 72 / 6%);
+  box-shadow: none;
 }
 
 .admin-page-content > .user-list-page,

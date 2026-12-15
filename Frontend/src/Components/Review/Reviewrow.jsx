@@ -25,14 +25,28 @@ const ReviewRow = ({ review }) => {
     <tr>
       <td>
         <div className="user-cell">
-          <img
-            src={review.user.avatar}
-            alt={review.user.name}
-            className="avatar"
-          />
+          {review.user.avatar ? (
+            <img
+              src={review.user.avatar}
+              alt={review.user.name}
+              className="avatar"
+            />
+          ) : (
+            <div className="avatar avatar-initials" aria-hidden="true">
+              {String(review.user.name || "C")
+                .trim()
+                .split(/\s+/)
+                .map((part) => part[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()}
+            </div>
+          )}
           <div>
             <div className="user-name">{review.user.name}</div>
-            <div className="user-username">{review.user.username}</div>
+            {review.user.username && (
+              <div className="user-username">{review.user.username}</div>
+            )}
           </div>
         </div>
       </td>

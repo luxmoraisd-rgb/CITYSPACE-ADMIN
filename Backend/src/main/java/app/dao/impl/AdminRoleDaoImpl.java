@@ -48,6 +48,18 @@ public class AdminRoleDaoImpl implements AdminRoleDao {
     @Value("${admin.role.is.assigned}")
     private String isRoleAssignedSql;
 
+    @Value("${admin.role.count}")
+    private String countRolesSql;
+
+    @Value("${admin.role.table.create}")
+    private String createRolesTableSql;
+
+    @Value("${admin.permission.table.create}")
+    private String createPermissionsTableSql;
+
+    @Value("${admin.role.permission.table.create}")
+    private String createRolePermissionsTableSql;
+
     @Override
     public boolean isRoleAssigned(Long roleId) {
         Integer count = jdbcTemplate.queryForObject(
@@ -126,5 +138,18 @@ public class AdminRoleDaoImpl implements AdminRoleDao {
     @Override
     public boolean deleteRole(Long roleId) {
         return jdbcTemplate.update(deleteRoleSql, roleId) > 0;
+    }
+
+    @Override
+    public void ensureRoleTables() {
+        jdbcTemplate.execute(createRolesTableSql);
+        jdbcTemplate.execute(createPermissionsTableSql);
+        jdbcTemplate.execute(createRolePermissionsTableSql);
+    }
+
+    @Override
+    public long countRoles() {
+        Long count = jdbcTemplate.queryForObject(countRolesSql, Long.class);
+        return count != null ? count : 0L;
     }
 }

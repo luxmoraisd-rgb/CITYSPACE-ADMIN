@@ -21,10 +21,16 @@ public class UserRowMapper implements RowMapper<User> {
         user.setUserName(rs.getString("user_name"));
         user.setEmail(rs.getString("email"));
         user.setUserLocation(rs.getString("user_location"));
-        user.setPhoneno(rs.getLong("phoneno"));
-        
+        Object phoneObj = rs.getObject("phoneno");
+        if (phoneObj instanceof Number) {
+            user.setPhoneno(((Number) phoneObj).longValue());
+        }
+
         user.setStatus(rs.getString("status"));
-        user.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        java.sql.Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) {
+            user.setCreatedAt(createdAt.toLocalDateTime());
+        }
 
         return user;
     }

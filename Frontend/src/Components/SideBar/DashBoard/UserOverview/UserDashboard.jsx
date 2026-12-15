@@ -22,11 +22,7 @@ const categoryScreens = {
   },
   "Total Bookings": {
     description: "Recent booking activity and fulfillment status.",
-    stats: [
-      { title: "Confirmed", value: "9" },
-      { title: "Pending", value: "2" },
-      { title: "Completed", value: "7" },
-    ],
+    stats: [],
     rows: bookingRecords,
   },
   "Active Events": {

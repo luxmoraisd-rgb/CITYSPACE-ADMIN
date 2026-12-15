@@ -1,8 +1,10 @@
 .user-list-page {
   width: 100%;
-  padding: 18px clamp(16px, 2vw, 28px) 8px;
+  max-width: 100%;
+  padding: 20px 22px 18px;
   background: #fff;
   color: #263d4c;
+  box-sizing: border-box;
 }
 
 .user-list-header h1 {
@@ -189,19 +191,20 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 10px;
-  margin: 0 0 14px;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 18px;
 }
 
 .user-summary-card {
   display: flex;
   min-width: 0;
-  min-height: 64px;
+  min-height: 74px;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 12px;
+  padding: 12px 16px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .user-summary-card--total {
@@ -264,73 +267,53 @@
 
 .user-table-scroll {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  border: 1px solid #ebe2ce;
+  border-radius: 12px;
 }
 
 .user-pagination {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: 10px;
-  color: #788994;
-  font-size: 11px;
-}
-
-.pagination-page-size {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pagination-page-size select {
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid #d5dfe5;
-  border-radius: 6px;
-  background: #fff;
-  color: #536573;
-  font-size: 11px;
+  gap: 12px;
+  margin-top: 16px;
+  color: #6e695e;
+  font-size: 12px;
 }
 
 .pagination-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
 }
 
 .pagination-controls button {
-  min-width: 30px;
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid #d5dfe5;
+  padding: 6px 12px;
+  border: 1px solid #ded4be;
   border-radius: 6px;
-  background: #fff;
-  color: #536573;
-  font-size: 11px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .pagination-controls button:hover:not(:disabled) {
-  border-color: #70a6ad;
-  background: #f0f7f7;
+  border-color: #b4770b;
+  background: #fff9ef;
 }
 
 .pagination-controls button:disabled {
-  color: #9aa6ad;
+  opacity: 0.4;
   cursor: not-allowed;
-}
-
-.pagination-controls .pagination-page--active {
-  border-color: #3e8490;
-  background: #eaf0f4;
-  color: #286675;
-  font-weight: 700;
 }
 
 .user-table {
   width: 100%;
-  table-layout: fixed;
+  min-width: 640px;
+  table-layout: auto;
   border-collapse: collapse;
   color: #536573;
   font-size: 13px;

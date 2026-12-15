@@ -1,47 +1,51 @@
-import axiosClient from "./axios.js";
+import httpClient from "./axios.js";
 
-const SESSION_KEY = "cityspace-admin-session";
+const ADMIN_API_PATH = "/api/admin";
+const AUTH_API_PATH = "/api/auth";
+const adminApiPath = (path) => `${ADMIN_API_PATH}/${path.replace(/^\/+/, "")}`;
 
-function getStoredAccessToken() {
-  try {
-    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-    return session?.accessToken || "";
-  } catch {
-    return "";
-  }
-}
-
-function withAuthToken(accessToken) {
-  return accessToken
-    ? { headers: { Authorization: `Bearer ${accessToken}` } }
-    : {};
-}
+const axiosClient = {
+  get: (path, config) => httpClient.get(adminApiPath(path), config),
+  post: (path, data, config) =>
+    httpClient.post(adminApiPath(path), data, config),
+  put: (path, data, config) =>
+    httpClient.put(adminApiPath(path), data, config),
+  patch: (path, data, config) =>
+    httpClient.patch(adminApiPath(path), data, config),
+  delete: (path, config) => httpClient.delete(adminApiPath(path), config),
+};
 
 export async function loginAdmin(credentials) {
-  const response = await axiosClient.post("login/", credentials);
+  const response = await httpClient.post(`${AUTH_API_PATH}/login`, credentials);
   return response.data;
 }
 
 export async function requestPasswordReset(email) {
-  const response = await axiosClient.post("forgot-password/", { email });
+  const response = await httpClient.post(`${AUTH_API_PATH}/forgot-password`, { email });
   return response.data;
 }
 
-export async function verifyAdminOtp(email, otp) {
-  const response = await axiosClient.post("verify-otp/", { email, otp });
+export async function verifyAdminOtp(email, otp, purpose = "LOGIN") {
+  const response = await httpClient.post(`${AUTH_API_PATH}/verify-otp`, {
+    email,
+    otp,
+    purpose,
+  });
   return response.data;
 }
 
-export async function resendAdminOtp(email) {
-  const response = await axiosClient.post("resend-otp/", { email });
+export async function resendAdminOtp(email, purpose = "LOGIN") {
+  const response = await httpClient.post(`${AUTH_API_PATH}/resend-otp`, {
+    email,
+    purpose,
+  });
   return response.data;
 }
 
-export async function logoutAdmin(accessToken = getStoredAccessToken()) {
-  const response = await axiosClient.post(
-    "logout/",
-    {},
-    withAuthToken(accessToken)
+export async function logoutAdmin() {
+  const response = await httpClient.post(
+    `${AUTH_API_PATH}/logout`,
+    {}
   );
   return response.data;
 }

@@ -1,5 +1,4 @@
-import { Box, Tab, Tabs, Typography } from "@mui/material";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import { Box, Tab, Tabs } from "@mui/material";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import AllBookings from "../all_bookings/all_bookings.jsx";
 import ConfirmedBookings from "../confirmed/confirmed.jsx";
@@ -7,7 +6,7 @@ import CancelledBookings from "../cancelled_booking/cancelled_booking.jsx";
 import PendingBookings from "../pending/pending.jsx";
 import "./BookingManagement.css";
 
-const basePath = "/admin/dashboard/booking-management";
+const basePath = "/dashboard/booking-management";
 
 const bookingPages = [
   { label: "All Bookings", path: `${basePath}/all-bookings` },
@@ -45,11 +44,6 @@ function BookingManagement() {
   return (
     <Box className="booking-management">
       <Box component="header" className="booking-management-topbar">
-        <Box className="booking-management-location">
-          <LocationOnOutlinedIcon aria-hidden="true" />
-          <Typography>Tamilnadu</Typography>
-        </Box>
-
         <Tabs
           value={pathname}
           className="booking-management-navigation"

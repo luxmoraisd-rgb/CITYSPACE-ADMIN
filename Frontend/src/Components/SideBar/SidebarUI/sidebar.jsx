@@ -5,6 +5,7 @@ import {
   useEffect,
   useState
 } from "react";
+import citySpaceLogo from "../../../assets/cityspace-logo.png";
 
 import "./sidebar.css";
 
@@ -17,10 +18,8 @@ const menuItems = [
   "Offers & Coupons",
   "Booking Management",
   "Payment Management",
-  "Content Management",
   "Reviews & Ratings",
   "Reports & Analytics",
-  "Admin Settings",
 ];
 
 const bubbles = [
@@ -158,7 +157,11 @@ Sidebar.Brand = function Brand() {
   return (
     <div className="sidebar-brand">
       <div className="sidebar-logo">
-        <h2>CitySpace</h2>
+        <img
+          src={citySpaceLogo}
+          alt="CitySpace"
+          className="sidebar-logo-img"
+        />
       </div>
 
       <p>ADMIN PORTAL</p>
@@ -175,10 +178,10 @@ Sidebar.Nav = function Nav({ children }) {
   );
 };
 
-Sidebar.Menu = function Menu() {
+Sidebar.Menu = function Menu({ items = menuItems }) {
   return (
     <Sidebar.Nav>
-      {menuItems.map((item, index) => (
+      {items.map((item, index) => (
         <Sidebar.Item key={item} label={item} index={index} />
       ))}
     </Sidebar.Nav>

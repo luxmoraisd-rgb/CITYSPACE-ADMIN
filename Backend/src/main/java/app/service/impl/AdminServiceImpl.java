@@ -11,17 +11,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.dao.AdminDao;
+import app.dao.AdminPermissionDao;
+import app.dao.AdminRoleDao;
+import app.dto.AdminAccessResponse;
 import app.dto.AdminRequest;
 import app.dto.AdminResponse;
 import app.dto.AdminSummaryResponse;
 import app.dto.AdminPageResponse;
 import app.entity.Admin;
+import app.entity.AdminPermission;
+import app.entity.AdminRole;
 import app.service.AdminService;
 
 @Service
 public class AdminServiceImpl implements AdminService {
 
     private final AdminDao adminDao;
+    private final AdminRoleDao roleDao;
+    private final AdminPermissionDao permissionDao;
 
     private final BCryptPasswordEncoder passwordEncoder =
             new BCryptPasswordEncoder();
@@ -34,8 +41,13 @@ public class AdminServiceImpl implements AdminService {
     private static final java.util.Set<String> VALID_STATUSES =
             java.util.Set.of("ACTIVE", "INACTIVE", "BLOCKED");
 
-    public AdminServiceImpl(AdminDao adminDao) {
+    public AdminServiceImpl(
+            AdminDao adminDao,
+            AdminRoleDao roleDao,
+            AdminPermissionDao permissionDao) {
         this.adminDao = adminDao;
+        this.roleDao = roleDao;
+        this.permissionDao = permissionDao;
     }
 
     // ================= GET ALL ADMINS =================
@@ -371,6 +383,61 @@ public class AdminServiceImpl implements AdminService {
         response.setAdmins(summary[3]);
 
         return response;
+    }
+
+    @Override
+    public AdminAccessResponse getAdminAccessByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Admin email is required");
+        }
+
+        Admin admin = adminDao.getAdminByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException("Admin not found"));
+
+        AdminRole resolvedRole = null;
+        if (admin.getRoleId() != null) {
+            resolvedRole = roleDao.getRoleById(admin.getRoleId()).orElse(null);
+        }
+        if (resolvedRole == null && admin.getRole() != null && !admin.getRole().isBlank()) {
+            resolvedRole = roleDao.getRoleByName(admin.getRole().trim()).orElse(null);
+        }
+
+        boolean superAdmin =
+                (resolvedRole != null && "SUPER ADMIN".equalsIgnoreCase(resolvedRole.getRoleName()))
+                || (resolvedRole == null && "ADMIN".equalsIgnoreCase(admin.getRole()));
+
+        List<AdminPermission> perms;
+        if (superAdmin) {
+            perms = permissionDao.getAllPermissions();
+        } else if (resolvedRole != null && "ACTIVE".equalsIgnoreCase(resolvedRole.getStatus())) {
+            perms = permissionDao.getPermissionsByRoleId(resolvedRole.getRoleId());
+        } else {
+            perms = List.of();
+        }
+
+        AdminAccessResponse access = new AdminAccessResponse();
+        access.setAdminId(admin.getAdminId());
+        access.setAdminName(admin.getAdminName());
+        access.setEmail(admin.getEmail());
+        access.setRole(resolvedRole != null ? resolvedRole.getRoleName() : admin.getRole());
+        access.setRoleId(resolvedRole != null ? resolvedRole.getRoleId() : admin.getRoleId());
+        access.setStatus(admin.getStatus());
+        access.setSuperAdmin(superAdmin);
+        access.setPermissionKeys(
+                perms.stream()
+                        .map(AdminPermission::getPermissionKey)
+                        .filter(java.util.Objects::nonNull)
+                        .distinct()
+                        .collect(Collectors.toList())
+        );
+        access.setModuleNames(
+                perms.stream()
+                        .map(AdminPermission::getModuleName)
+                        .filter(java.util.Objects::nonNull)
+                        .distinct()
+                        .collect(Collectors.toList())
+        );
+        return access;
     }
 
     // ================= ROLE RESOLUTION AND VALIDATION =================

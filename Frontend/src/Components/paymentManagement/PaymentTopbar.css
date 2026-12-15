@@ -1,77 +1,39 @@
 .payment-management-topbar {
-  min-height: 64px;
+  min-height: 52px;
   display: flex;
   align-items: center;
-  gap: 18px;
   padding: 0 20px;
   background: #fff;
-  border-bottom: 1px solid #e7eaec;
+  border: 1px solid #ebe2ce;
+  border-radius: 14px;
   box-sizing: border-box;
-}
-
-.payment-management-location {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  color: #0b604e;
-}
-
-.payment-management-location .MuiTypography-root {
-  color: #7a8392;
-  font-size: 13px;
-  white-space: nowrap;
 }
 
 .payment-management-topbar .payment-navigation {
   flex: 1 1 auto;
+  min-width: 0;
 }
 
-.payment-management-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
+.payment-management-topbar .MuiTab-root {
+  min-width: auto;
+  padding: 12px 16px;
+  color: #667085;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
 }
 
-.payment-management-actions .MuiIconButton-root {
-  color: #9b7915;
+.payment-management-topbar .MuiTab-root.Mui-selected {
+  color: #855204;
+  font-weight: 700;
 }
 
-.payment-management-search {
-  width: 150px;
+.payment-management-topbar .MuiTabs-indicator {
+  background: #b4770b;
 }
 
-.payment-management-search .MuiOutlinedInput-root {
-  border-radius: 20px;
-  background: #f8f9f8;
-  font-size: 12px;
-}
-
-.payment-management-search .MuiOutlinedInput-input {
-  padding: 8px 10px;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .payment-management-topbar {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 10px 14px;
-  }
-
-  .payment-management-topbar .payment-navigation {
-    order: 3;
-    width: 100%;
-    flex-basis: 100%;
-  }
-
-  .payment-management-actions {
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  .payment-management-search {
-    width: 128px;
+    padding: 4px 10px;
   }
 }

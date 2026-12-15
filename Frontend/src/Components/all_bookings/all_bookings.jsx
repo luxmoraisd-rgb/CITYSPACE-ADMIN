@@ -5,17 +5,8 @@ import { getAllBookings } from "../../Api/allBookings.js";
 function AllBookings() {
 
     const [bookingData, setBookingData] = useState([]);
-    const [summary, setSummary] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
-    const [search, setSearch] = useState("");
-    const [moduleFilter, setModuleFilter] = useState("ALL");
-    const [statusFilter, setStatusFilter] = useState("ALL");
-
-    const [dateRange, setDateRange] = useState("All Dates");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
 
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
@@ -32,23 +23,13 @@ function AllBookings() {
             const params = {
                 page: currentPage - 1,
                 size: recordsPerPage,
-                search: search.trim(),
-                module: moduleFilter,
-                status: statusFilter
+                module: "ALL",
+                status: "ALL"
             };
-
-            if (startDate) {
-                params.startDate = startDate;
-            }
-
-            if (endDate) {
-                params.endDate = endDate;
-            }
 
             const response = await getAllBookings(params);
 
             setBookingData(response.items || []);
-            setSummary(response.summary || {});
             setTotalPages(response.totalPages || 0);
             setTotalElements(response.totalElements || 0);
 
@@ -62,72 +43,7 @@ function AllBookings() {
 
     useEffect(() => {
         fetchBookings();
-    }, [
-        currentPage,
-        search,
-        moduleFilter, 
-        statusFilter,
-        startDate,
-        endDate
-    ]);
-
-
-    // Summary cards
-    const summaryCards = [
-        {
-            title: "Events Booking",
-            value: summary.events ?? 0
-        },
-        {
-            title: "Ticket Booking",
-            value: summary.tickets ?? 0
-        },
-        {
-            title: "Vendor Booking",
-            value: summary.vendor ?? 0
-        },
-        {
-            title: "Service Booking",
-            value: summary.service ?? 0
-        },
-        {
-            title: "Total Booking",
-            value: summary.total ?? 0
-        }
-    ];
-
-    // Convert date to yyyy-MM-dd
-    const getDateString = (date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    };
-
-    // Date range filter
-    const handleDateRange = (value) => {
-
-        setDateRange(value);
-        setCurrentPage(1);
-
-        if (value === "Last 7 Days" || value === "Last 30 Days") {
-
-            const today = new Date();
-            const fromDate = new Date();
-
-            const days = value === "Last 7 Days" ? 7 : 30;
-
-            fromDate.setDate(today.getDate() - days + 1);
-
-            setStartDate(getDateString(fromDate));
-            setEndDate(getDateString(today));
-
-        } else {
-            setStartDate("");
-            setEndDate("");
-        }
-    };
+    }, [currentPage]);
 
     // Date formatting
     const formatDate = (date) => {
@@ -142,142 +58,15 @@ function AllBookings() {
             });
     };
 
+    const formatTime = (time) => {
+        if (!time) return "-";
+        return String(time).slice(0, 8);
+    };
+
     const startIndex = (currentPage - 1) * recordsPerPage;
 
     return (
         <div className="all-bookings-page">
-
-            {/* Heading */}
-            <div className="booking-heading">
-                <h1>All Bookings</h1>
-
-                <p>
-                    View and manage all bookings across all modules
-                    in one place.
-                </p>
-            </div>
-
-            {/* Summary Cards */}
-            <div className="booking-summary">
-
-                {summaryCards.map((card) => (
-                    <div className="summary-card" key={card.title}>
-                        <h4>{card.title}</h4>
-                        <h2>{card.value}</h2>
-                    </div>
-                ))}
-
-            </div>
-
-            {/* Search and Filters */}
-            <div className="booking-filters">
-
-                <input
-                    type="text"
-                    className="booking-search"
-                    placeholder="Search by booking ID, user, event..."
-                    value={search}
-                    onChange={(e) => {
-                        setSearch(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                />
-
-                {/* Module Filter */}
-                <div className="filter-group">
-
-                    <label>Modules</label>
-
-                    <select
-                        value={moduleFilter}
-                        onChange={(e) => {
-                            setModuleFilter(e.target.value);
-                            setCurrentPage(1);
-                        }}
-                    >
-                        <option value="ALL">All Modules</option>
-                        <option value="EVENTS">Events</option>
-                        <option value="TICKETS">Tickets</option>
-                        <option value="VENDOR">Vendor</option>
-                        <option value="SERVICE">Service</option>
-                    </select>
-
-                </div>
-
-                {/* Status Filter */}
-                <div className="filter-group">
-
-                    <label>Status</label>
-
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => {
-                            setStatusFilter(e.target.value);
-                            setCurrentPage(1);
-                        }}
-                    >
-                        <option value="ALL">All Status</option>
-                        <option value="CONFIRMED">Confirmed</option>
-                        <option value="PENDING">Pending</option>
-                        <option value="CANCELLED">Cancelled</option>
-                        <option value="COMPLETED">Completed</option>
-                    </select>
-
-                </div>
-
-                {/* Date Range */}
-                <div className="filter-group">
-
-                    <label>Date Range</label>
-
-                    <select
-                        value={dateRange}
-                        onChange={(e) => handleDateRange(e.target.value)}
-                    >
-                        <option>All Dates</option>
-                        <option>Last 7 Days</option>
-                        <option>Last 30 Days</option>
-                        <option>Custom</option>
-                    </select>
-
-                    {dateRange === "Custom" && (
-
-                        <div className="custom-dates">
-
-                            <input
-                                type="date"
-                                value={startDate}
-                                max={endDate || undefined}
-                                onChange={(e) => {
-                                    setStartDate(e.target.value);
-                                    setCurrentPage(1);
-                                }}
-                            />
-
-                            <input
-                                type="date"
-                                value={endDate}
-                                min={startDate || undefined}
-                                onChange={(e) => {
-                                    setEndDate(e.target.value);
-                                    setCurrentPage(1);
-                                }}
-                            />
-
-                        </div>
-                    )}
-
-                </div>
-
-                <button
-                    type="button"
-                    onClick={fetchBookings}
-                    disabled={loading}
-                >
-                    {loading ? "Loading..." : "Refresh"}
-                </button>
-
-            </div>
 
             {/* Booking Table */}
             <div className="booking-table-container">
@@ -317,9 +106,9 @@ function AllBookings() {
 
                         ) : bookingData.length > 0 ? (
 
-                            bookingData.map((booking) => (
+                            bookingData.map((booking, index) => (
 
-                                <tr key={booking.bookingId}>
+                                <tr key={`${booking.module || "booking"}-${booking.bookingId}-${index}`}>
 
                                     <td className="booking-id">
                                         {booking.bookingId}
@@ -355,7 +144,7 @@ function AllBookings() {
                                         </div>
 
                                         <small>
-                                            {booking.bookingTime || "-"}
+                                            {formatTime(booking.bookingTime)}
                                         </small>
                                     </td>
 

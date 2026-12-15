@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   useLocation as useAppLocation,
   useNavigate as useAppNavigate,
 } from 'react-router-dom'
-import Navbar from '../NavBar/Navbar/navbar.jsx'
-import initialData from './data.json'
+import {
+  deleteUserAccount,
+  getAllUsers,
+  updateUserStatus,
+} from '../../Api/userManagementApi.js'
 import BookingHistory from './bookinghistory/BookingHistory.jsx'
 import PaymentHistory from './paymenthistory/PaymentHistory.jsx'
 import UserDetails from './userdetails/UserDetails.jsx'
@@ -12,85 +15,115 @@ import UserList from './userlist/userlist.jsx'
 import { Outlet, UserManagementRouterProvider } from './UserManagementRouter.jsx'
 import './usermanagement.css'
 
-const navigationCategories = [
-  'User List',
-  'User Details',
-  'Block / Unblock User',
-  'Booking History',
-  'Payment History',
-]
+export const formatDisplayDate = (value) => {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return String(value)
+  return date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
 
-function UserManagementLayout({
-  basePath = '/users',
-  email = '',
-  onLogout,
-}) {
+export const normalizeUserStatus = (rawStatus) => {
+  const upper = String(rawStatus || '').trim().toUpperCase()
+  if (upper === 'ACTIVE') return 'Active'
+  if (upper === 'BLOCKED') return 'Blocked'
+  if (upper === 'INACTIVE') return 'Inactive'
+  return rawStatus || 'Inactive'
+}
+
+export const mapAdminUser = (user) => ({
+  id: user.userId,
+  name: user.userName || user.email || user.userId || 'User',
+  email: user.email || '-',
+  mobile: user.phoneno != null && user.phoneno !== 0 ? String(user.phoneno) : '-',
+  location: user.userLocation || '-',
+  status: normalizeUserStatus(user.status),
+  rawStatus: user.status || '',
+  joined: formatDisplayDate(user.createdAt),
+  createdAt: user.createdAt || null,
+  totalBookings: user.totalBookings ?? 0,
+  totalPayments: user.totalPayments ?? 0,
+})
+
+function UserManagementLayout({ basePath = '/users' }) {
   const location = useAppLocation()
   const appNavigate = useAppNavigate()
   const pathname = basePath === '/users'
     ? location.pathname
     : `/users${location.pathname.slice(basePath.length)}`
-  const [data, setData] = useState(() => structuredClone(initialData))
-  const [searchValue, setSearchValue] = useState('')
+
+  const [users, setUsers] = useState([])
+  const [userSummary, setUserSummary] = useState({
+    totalUsers: 0,
+    activeMembers: 0,
+    inactiveMembers: 0,
+  })
+  const [loadingUsers, setLoadingUsers] = useState(true)
+  const [usersError, setUsersError] = useState('')
+
+  const refreshUsers = useCallback(async (params = {}) => {
+    try {
+      setLoadingUsers(true)
+      setUsersError('')
+      const response = await getAllUsers(params)
+      const payload = response.data || {}
+      const list = Array.isArray(payload.users)
+        ? payload.users
+        : Array.isArray(payload)
+          ? payload
+          : []
+      const mapped = list.map(mapAdminUser)
+      setUsers(mapped)
+      setUserSummary({
+        totalUsers: payload.totalUsers ?? mapped.length,
+        activeMembers:
+          payload.activeMembers ??
+          mapped.filter((item) => item.status === 'Active').length,
+        inactiveMembers:
+          payload.inactiveMembers ??
+          mapped.filter((item) => item.status !== 'Active').length,
+      })
+    } catch (error) {
+      console.error('Failed to load users:', error)
+      setUsersError(
+        error.response?.data?.message ||
+          error.message ||
+          'Failed to load users from server.'
+      )
+    } finally {
+      setLoadingUsers(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshUsers()
+  }, [refreshUsers])
 
   const navigate = (to, { replace = false } = {}) => {
     const internalPath = to.replace(/^\/users(?=\/|$)/, '')
     appNavigate(`${basePath}${internalPath}`, { replace })
   }
 
-  const updateUser = async (userId, changes) => {
-    setData((current) => ({
-      ...current,
-      users: current.users.map((user) => user.id === userId
-        ? { ...user, ...changes }
-        : user),
-    }))
+  const updateUser = async (userId, action) => {
+    const normalizedAction = String(action || '').toUpperCase() === 'UNBLOCK'
+      ? 'UNBLOCK'
+      : 'BLOCK'
+    await updateUserStatus(userId, normalizedAction)
+    await refreshUsers()
   }
 
   const deleteUser = async (userId) => {
-    setData((current) => ({
-      ...current,
-      users: current.users.filter((user) => user.id !== userId),
-    }))
-  }
-
-  const addActivity = async (activity) => {
-    setData((current) => ({
-      ...current,
-      activities: [{
-        ...activity,
-        id: `ACT-${Date.now()}`,
-        timestamp: new Date().toISOString(),
-      }, ...current.activities],
-    }))
+    await deleteUserAccount(userId)
+    await refreshUsers()
   }
 
   const detailMatch = pathname.match(/^\/users\/details\/([^/]+)(?:\/(block|bookings|payments))?\/?$/)
   const params = detailMatch ? { userId: decodeURIComponent(detailMatch[1]) } : {}
-  const activeCategory = pathname === '/users' || pathname === '/users/'
-    ? 'User List'
-    : detailMatch?.[2] === 'block'
-      ? 'Block / Unblock User'
-      : detailMatch?.[2] === 'bookings'
-        ? 'Booking History'
-        : detailMatch?.[2] === 'payments'
-          ? 'Payment History'
-          : 'User Details'
-  const selectedUserId = detailMatch?.[1] || data.users[0]?.id
-  const userPath = selectedUserId
-    ? `/users/details/${encodeURIComponent(selectedUserId)}`
-    : '/users'
-  const categoryPaths = {
-    'User List': '/users',
-    'User Details': userPath,
-    'Block / Unblock User': `${userPath}/block`,
-    'Booking History': `${userPath}/bookings`,
-    'Payment History': `${userPath}/payments`,
-  }
-  const handleSelectCategory = (category) => {
-    navigate(categoryPaths[category] || '/users')
-  }
-  const screen = pathname === '/users'
+
+  const screen = pathname === '/users' || pathname === '/users/'
     ? <UserList />
     : detailMatch?.[2] === 'bookings'
       ? <BookingHistory />
@@ -99,28 +132,28 @@ function UserManagementLayout({
         : detailMatch
           ? <UserDetails />
           : <UserList />
-  const navigateFromRouter = (to, options) => navigate(to, options)
+
+  const data = { users }
 
   return (
     <UserManagementRouterProvider
-      value={{ pathname, navigate: navigateFromRouter, params, outletContext: null }}
+      value={{ pathname, navigate, params, outletContext: null }}
     >
       <div className="user-management-area">
-        <Navbar
-          email={email}
-          location="Tamil Nadu"
-          categories={navigationCategories}
-          activeCategory={activeCategory}
-          searchValue={searchValue}
-          suggestions={navigationCategories}
-          onSearchChange={setSearchValue}
-          onSelectCategory={handleSelectCategory}
-          onLogout={onLogout}
-        />
         <div className="admin-shell">
           <div className="admin-main">
             <div className="admin-page-content">
-              <Outlet context={{ data, updateUser, deleteUser, addActivity }}>
+              <Outlet
+                context={{
+                  data,
+                  userSummary,
+                  loadingUsers,
+                  usersError,
+                  refreshUsers,
+                  updateUser,
+                  deleteUser,
+                }}
+              >
                 {screen}
               </Outlet>
             </div>

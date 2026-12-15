@@ -1,4 +1,4 @@
-import Api_host from "./Api_utils";
+import Api_host from "./axios.js";
 
 // Get active offers with date filter and pagination
 export const getActiveOffers = (params) =>

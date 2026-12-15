@@ -1,18 +1,14 @@
-import axios from 'axios';
-
-const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api'
-});
+import client from "../../Api/axios.js";
 
 const unwrap = (response) => response.data?.data ?? response.data;
 
 const notificationApi = {
   async list() {
-    const response = await client.get('/admin/notifications');
+    const response = await client.get('/api/admin/notifications');
     return unwrap(response);
   },
   async create(notification) {
-    const response = await client.post('/admin/notifications', notification);
+    const response = await client.post('/api/admin/notifications', notification);
     return unwrap(response);
   }
 };

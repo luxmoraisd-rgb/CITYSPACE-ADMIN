@@ -1,4 +1,4 @@
-import apiHost from "./apiutils";
+import apiHost from "./axios.js";
 
 export const getconfirmed = async (params = {}) => {
   const response = await apiHost.get("/api/admin/bookings/confirmed", {

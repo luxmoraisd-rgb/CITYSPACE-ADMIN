@@ -1,148 +1,169 @@
 /* =====================================
-   CANCELLED BOOKING - FINAL REFERENCE CSS
-===================================== */
+   CANCELLED BOOKING
+   ===================================== */
 
 .cancelled-booking-page {
-  display: block !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 100vh;
-  margin: 0 !important;
-  padding: 10px 10px !important;
+  width: 100%;
+  margin: 0;
+  padding: 22px 24px;
   box-sizing: border-box;
   background: #ffffff;
-  color: #292929;
-  font-family: Arial, Helvetica, sans-serif;
-  text-align: left !important;
+  border: 1px solid #ebe2ce;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  color: #1f2937;
+  font-family: inherit;
+  text-align: left;
 }
 
 /* HEADING */
 
 .cancelled-booking-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   width: 100%;
-  margin: 0 0 16px !important;
-  text-align: left !important;
+  margin: 0 0 18px;
 }
 
 .cancelled-booking-heading h1 {
-  margin: 0 0 4px !important;
-  color: #292929;
-  font-size: 28px;
-  line-height: 32px;
+  margin: 0 0 4px;
+  color: #14161d;
+  font-size: 24px;
+  line-height: 1.25;
   font-weight: 700;
-  text-align: left !important;
 }
 
 .cancelled-booking-heading p {
-  margin: 0 !important;
-  color: #858585;
-  font-size: 11px;
-  line-height: 15px;
-  text-align: left !important;
+  margin: 0;
+  color: #6e695e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cancelled-refresh-button {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #d8c6a2;
+  border-radius: 8px;
+  background: #fff7eb;
+  color: #855204;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cancelled-refresh-button:hover:not(:disabled) {
+  background: #ffeed2;
+}
+
+.cancelled-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* SUMMARY CARDS */
 
 .cancelled-booking-summary {
-  display: grid !important;
-  grid-template-columns: repeat(4, 130px);
-  justify-content: start !important;
-  align-items: stretch;
-  gap: 33px;
-  width: max-content;
-  max-width: 100%;
-  margin: 0 10px 13px !important;
-  text-align: left !important;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 18px;
 }
 
 .cancelled-booking-card {
-  width: 130px;
-  height: 88px;
-  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 104px;
+  padding: 14px 16px;
   box-sizing: border-box;
-  background: #f7f7f6;
-  border: 1px solid #e3e3e3;
-  text-align: left !important;
+  background: #fcfaf5;
+  border: 1px solid #ebe2ce;
+  border-radius: 12px;
 }
 
 .cancelled-booking-card h4 {
-  margin: 0 0 12px;
-  color: #68706d;
-  font-size: 11px;
-  line-height: 14px;
+  margin: 0 0 8px;
+  color: #6e695e;
+  font-size: 12px;
+  line-height: 1.35;
   font-weight: 600;
 }
 
 .cancelled-booking-card h2 {
-  margin: 0 0 11px;
-  color: #292929;
-  font-size: 18px;
-  line-height: 20px;
+  margin: 0 0 6px;
+  color: #14161d;
+  font-size: 22px;
+  line-height: 1.2;
   font-weight: 700;
 }
 
 .cancelled-booking-card p {
   margin: 0;
-  color: #858585;
+  color: #7c7568;
   font-size: 11px;
-  line-height: 14px;
+  line-height: 1.4;
 }
 
 /* SEARCH AND FILTERS */
 
 .cancelled-booking-filters {
-  display: grid !important;
-  grid-template-columns: 202px 116px 116px 116px;
-  justify-content: start !important;
+  display: grid;
+  grid-template-columns: minmax(200px, 1.8fr) repeat(3, minmax(120px, 1fr));
   align-items: end;
   gap: 12px;
-  width: max-content;
-  max-width: 100%;
-  margin: 0 10px 16px !important;
+  width: 100%;
+  margin: 0 0 18px;
 }
 
 .cancelled-booking-filters input {
-  width: 202px;
-  height: 29px;
-  padding: 0 12px;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
   box-sizing: border-box;
-  border: 1px solid #dddddd;
+  border: 1px solid #ded4be;
   border-radius: 20px;
   outline: none;
   background: #ffffff;
-  color: #555555;
-  font-size: 11px;
+  color: #374151;
+  font-size: 13px;
 }
 
 .cancelled-booking-filters input::placeholder {
-  color: #858585;
+  color: #8c8578;
 }
 
 .cancelled-booking-filter-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .cancelled-booking-filter-group label {
-  color: #646b68;
-  font-size: 11px;
-  line-height: 14px;
+  color: #6e695e;
+  font-size: 12px;
+  line-height: 1.3;
   font-weight: 600;
-  text-align: center;
+  text-align: left;
 }
 
 .cancelled-booking-filters select {
-  width: 116px;
-  height: 29px;
+  width: 100%;
+  height: 36px;
   padding: 0 10px;
   box-sizing: border-box;
-  border: 1px solid #dedede;
-  border-radius: 0;
+  border: 1px solid #ded4be;
+  border-radius: 8px;
   outline: none;
-  background: #f8f8f7;
-  color: #626967;
-  font-size: 11px;
+  background: #fcfaf5;
+  color: #374151;
+  font-size: 13px;
 }
 
 /* TABLE */
@@ -152,34 +173,37 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
-  text-align: left !important;
+  border: 1px solid #ebe2ce;
+  border-radius: 12px;
+  background: #fff;
 }
 
 .cancelled-booking-table {
   width: 100%;
-  min-width: 780px;
+  min-width: 820px;
   border-collapse: collapse;
-  table-layout: fixed;
-  text-align: left !important;
+  text-align: left;
 }
 
 .cancelled-booking-table th {
-  padding: 8px 8px 9px;
-  color: #171717;
-  font-size: 11px;
-  line-height: 14px;
+  padding: 12px;
+  color: #14161d;
+  font-size: 12px;
+  line-height: 1.4;
   font-weight: 700;
-  text-align: left !important;
-  vertical-align: top;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .cancelled-booking-table td {
-  padding: 17px 8px;
-  color: #777777;
-  font-size: 11px;
-  line-height: 14px;
+  padding: 13px 12px;
+  border-top: 1px solid #f2ecde;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.45;
   font-weight: 400;
-  text-align: left !important;
+  text-align: left;
   vertical-align: top;
 }
 
@@ -187,6 +211,7 @@
 
 .cancelled-booking-id {
   color: #284b73 !important;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -194,9 +219,8 @@
 
 .cancelled-booking-type {
   display: inline-block;
-  max-width: 85px;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .cancelled-booking-type.events {
@@ -218,48 +242,49 @@
 /* EVENT NAME */
 
 .cancelled-booking-event {
-  color: #202020 !important;
+  color: #14161d !important;
+  font-weight: 500;
 }
 
 /* CANCELLED TIME */
 
 .cancelled-booking-time {
   margin-top: 2px;
-  color: #858585;
+  color: #7c7568;
   font-size: 11px;
-  line-height: 14px;
+  line-height: 1.4;
 }
 
 /* CANCELLATION REASON */
 
 .cancelled-booking-reason {
-  max-width: 110px;
+  max-width: 160px;
   color: #a34e4e !important;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 /* REFUND AMOUNT */
 
 .cancelled-booking-table td:nth-child(9) {
-  color: #777777;
+  color: #4b5563;
   white-space: nowrap;
 }
 
 /* CANCELLED STATUS */
 
 .cancelled-booking-status {
-  color: #a34e4e;
-  font-size: 11px;
-  font-weight: 500;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 /* EMPTY STATE */
 
 .cancelled-booking-empty {
-  padding: 30px !important;
-  color: #999999 !important;
+  padding: 32px !important;
+  color: #8c8578 !important;
   text-align: center !important;
 }
 
@@ -270,9 +295,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
-  color: #777777;
-  font-size: 11px;
+  margin-top: 16px;
+  color: #6e695e;
+  font-size: 12px;
 }
 
 .cancelled-booking-pagination-buttons {
@@ -283,11 +308,11 @@
 
 .cancelled-booking-pagination-buttons button {
   padding: 6px 12px;
-  border: 1px solid #dedede;
-  border-radius: 3px;
+  border: 1px solid #ded4be;
+  border-radius: 6px;
   background: #ffffff;
-  color: #555555;
-  font-size: 11px;
+  color: #374151;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -300,18 +325,11 @@
 
 @media (max-width: 1000px) {
   .cancelled-booking-summary {
-    grid-template-columns: repeat(2, 130px);
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cancelled-booking-filters {
-    grid-template-columns: repeat(2, 150px);
-    width: auto;
-  }
-
-  .cancelled-booking-filters input,
-  .cancelled-booking-filters select {
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -319,33 +337,20 @@
 
 @media (max-width: 600px) {
   .cancelled-booking-page {
-    padding: 12px !important;
+    padding: 14px;
   }
 
   .cancelled-booking-heading h1 {
-    font-size: 23px;
+    font-size: 21px;
   }
 
   .cancelled-booking-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: auto;
     gap: 10px;
-    margin: 0 0 15px !important;
-  }
-
-  .cancelled-booking-card {
-    width: 100%;
   }
 
   .cancelled-booking-filters {
     grid-template-columns: 1fr;
-    width: auto;
-    margin: 0 0 15px !important;
-  }
-
-  .cancelled-booking-filters input,
-  .cancelled-booking-filters select {
-    width: 100%;
   }
 
   .cancelled-booking-pagination {

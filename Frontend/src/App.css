@@ -3,13 +3,13 @@
 
 .auth-screen { min-height: 100vh; width: 100%; }
 .admin-app-layout { display: flex; min-height: 100vh; width: 100%; background: #f5f7f8; }
-.admin-dashboard-main { flex: 1; min-width: 0; min-height: 100vh; }
+.admin-dashboard-main { flex: 1; min-width: 0; min-height: 100vh; overflow-x: hidden; }
 .admin-dashboard-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 30px; background: #fff; border-bottom: 1px solid #e8ecef; }
-.admin-dashboard-eyebrow { margin: 0 0 5px; color: #718078; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
-.admin-dashboard-header h1 { margin: 0; color: #173b32; font-size: 23px; }
-.admin-dashboard-user { display: flex; align-items: center; gap: 10px; color: #46564f; font-size: 13px; }
-.admin-dashboard-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e1f3ec; color: #075c49; font-weight: 700; }
-.admin-dashboard-content { padding: 24px 28px; min-width: 0; }
+.admin-dashboard-eyebrow { margin: 0 0 5px; color: #855204; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+.admin-dashboard-header h1 { margin: 0; color: #2b1b0e; font-size: 23px; }
+.admin-dashboard-user { display: flex; align-items: center; gap: 10px; color: #46564f; font-size: 13px; min-width: 0; }
+.admin-dashboard-avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; background: #fef3c7; color: #855204; font-weight: 700; }
+.admin-dashboard-content { padding: 24px 28px; min-width: 0; overflow-x: hidden; }
 .dashboard-overview-grid { display: grid; grid-template-columns: 1fr; gap: 18px; min-width: 0; }
 .dashboard-overview-grid > * { min-width: 0; }
 @media (max-width: 768px) {
@@ -42,10 +42,10 @@ body { background:var(--vendor-bg)!important; color:var(--vendor-ink); font-fami
 .admin-dashboard-header, .admin-navbar { background:var(--vendor-surface)!important; border-color:var(--vendor-line)!important; color:var(--vendor-ink)!important; }
 .admin-dashboard-header h1, .admin-dashboard-main h1, .admin-dashboard-main h2, .admin-dashboard-main h3 { color:var(--vendor-ink); font-family:inherit; }
 .admin-dashboard-content { background:var(--vendor-bg); }
-.sidebar { background:#402b17!important; color:#f5eadc!important; }
+.sidebar { background:linear-gradient(165deg,#2b1b0e 0%,#3a2614 54%,#221409 100%)!important; color:#f5eadc!important; }
 .sidebar-item { color:#f5eadc!important; }
-.sidebar-item:hover { background:rgba(255,208,138,.12)!important; box-shadow:inset 2px 0 #ffd08a!important; }
-.sidebar-item.active { background:rgba(255,208,138,.16)!important; box-shadow:inset 3px 0 #ffd08a!important; color:#fff!important; }
+.sidebar-item:hover { background:rgba(251,196,67,.12)!important; box-shadow:inset 2px 0 #fbc443!important; }
+.sidebar-item.active { background:linear-gradient(90deg,rgba(251,196,67,.22),rgba(180,119,11,.14))!important; box-shadow:inset 3px 0 #fbc443!important; color:#fff!important; }
 .admin-navbar-category::after { background:var(--vendor-accent)!important; }
 .admin-navbar-category:hover, .admin-navbar-category.active { color:var(--vendor-accent-dark)!important; }
 .admin-navbar-location svg { stroke:var(--vendor-accent)!important; }
@@ -53,7 +53,9 @@ body { background:var(--vendor-bg)!important; color:var(--vendor-ink); font-fami
 .admin-navbar-search:focus-within, input:focus, select:focus, textarea:focus { border-color:#d8b27a!important; box-shadow:0 0 0 3px rgba(180,119,11,.10)!important; }
 button, .MuiButton-root { font-family:inherit!important; }
 button:not(.sidebar-item):not(.admin-navbar-category), .MuiButton-contained { border-radius:10px; }
-.MuiButton-contained, [class*="primary"], .dashboard-welcome { background:linear-gradient(135deg,#b4770b,#855204)!important; }
+.MuiButton-contained, [class*="primary"], .dashboard-welcome { background:linear-gradient(135deg,#2b1b0e 0%,#4b3119 52%,#b4770b 100%)!important; }
+.dashboard-welcome p { color: #fbc443 !important; }
+.dashboard-welcome h2 { color: #fff; }
 .MuiPaper-root, .dashboard-shortcut, .admin-navbar-notifications, table, .MuiTableContainer-root { border-color:var(--vendor-line)!important; border-radius:14px!important; box-shadow:0 5px 18px rgba(64,43,23,.045)!important; }
 .dashboard-shortcut { background:#fff7eb!important; color:var(--vendor-ink)!important; }
 .dashboard-shortcut-icon { background:#ffebcd!important; color:var(--vendor-accent)!important; }

@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getUserBookingSummary, getUserDetails } from '../../../Api/userManagementApi.js'
+import { mapAdminUser } from '../UserManagementLayout.jsx'
 import { Navigate } from '../UserManagementRouter.jsx'
 import { useNavigate, useOutletContext, useParams } from '../UserManagementRouterContext.js'
 import './bookinghistory.css'
@@ -14,18 +16,33 @@ const statusClass = {
 }
 
 const initialFilters = { search: '', type: 'All', status: 'All', fromDate: '', toDate: '' }
-const monthNumbers = {
-  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
-  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+
+const formatBookingStatus = (raw) => {
+  const upper = String(raw || '').trim().toUpperCase()
+  if (upper === 'COMPLETED') return 'Completed'
+  if (upper === 'CONFIRMED') return 'Confirmed'
+  if (upper === 'PENDING') return 'Pending'
+  if (upper === 'CANCELLED') return 'Cancelled'
+  return raw || '-'
 }
 
-function bookingDateKey(date) {
-  const match = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/.exec(date)
-  if (!match || !monthNumbers[match[2]]) {
-    return ''
+const formatBookingDateTime = (value) => {
+  if (!value) return { label: '-', dateKey: '' }
+  const date = new Date(value)
+  const dateKey = /^\d{4}-\d{2}-\d{2}/.test(String(value)) ? String(value).slice(0, 10) : ''
+  if (Number.isNaN(date.getTime())) {
+    return { label: String(value), dateKey }
   }
-
-  return `${match[3]}-${monthNumbers[match[2]]}-${match[1].padStart(2, '0')}`
+  const datePart = date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+  const timePart = date.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  return { label: `${datePart} ${timePart}`, dateKey }
 }
 
 function BookingFilters({ draft, setDraft, onReset, types, statuses }) {
@@ -38,10 +55,10 @@ function BookingFilters({ draft, setDraft, onReset, types, statuses }) {
       <label className="management-search">
         <span aria-hidden="true">⌕</span>
         <input
-          aria-label="Search by booking ID, customer name or vendor name"
+          aria-label="Search by booking ID, customer name or event name"
           className="management-input"
           onChange={updateDraft('search')}
-          placeholder="Search booking ID, customer or vendor..."
+          placeholder="Search booking ID, customer or event..."
           type="search"
           value={draft.search}
         />
@@ -89,12 +106,26 @@ function BookingFilters({ draft, setDraft, onReset, types, statuses }) {
   )
 }
 
-function BookingSummary({ items }) {
+function BookingSummary({ summary, items }) {
   const counts = [
-    { label: 'Total Bookings', count: items.length, tone: 'total' },
-    { label: 'Completed Bookings', count: items.filter((booking) => ['Complete', 'Completed'].includes(booking.status)).length, tone: 'completed' },
-    { label: 'Pending Bookings', count: items.filter((booking) => booking.status === 'Pending').length, tone: 'pending' },
-    { label: 'Cancelled Bookings', count: items.filter((booking) => booking.status === 'Cancelled').length, tone: 'cancelled' },
+    { label: 'Total Bookings', count: summary?.totalBookings ?? items.length, tone: 'total' },
+    {
+      label: 'Completed Bookings',
+      count:
+        summary?.completedBookings ??
+        items.filter((booking) => ['Complete', 'Completed', 'Confirmed'].includes(booking.status)).length,
+      tone: 'completed',
+    },
+    {
+      label: 'Pending Bookings',
+      count: summary?.pendingBookings ?? items.filter((booking) => booking.status === 'Pending').length,
+      tone: 'pending',
+    },
+    {
+      label: 'Cancelled Bookings',
+      count: summary?.cancelledBookings ?? items.filter((booking) => booking.status === 'Cancelled').length,
+      tone: 'cancelled',
+    },
   ]
 
   return (
@@ -109,7 +140,7 @@ function BookingSummary({ items }) {
   )
 }
 
-function BookingTable({ rows, page, onAction }) {
+function BookingTable({ rows, page, loading, onAction }) {
   return (
     <div className="management-table-wrap">
       <table className="management-table booking-table">
@@ -118,8 +149,8 @@ function BookingTable({ rows, page, onAction }) {
             <th scope="col">S.No</th>
             <th scope="col">Booking ID</th>
             <th scope="col">Customer Details</th>
-            <th scope="col">Vendor Details</th>
-            <th scope="col">Booking Type</th>
+            <th scope="col">Event / Venue</th>
+            <th scope="col">Category</th>
             <th scope="col">Booking Date &amp; Time</th>
             <th scope="col">Amount</th>
             <th scope="col">Status</th>
@@ -127,7 +158,7 @@ function BookingTable({ rows, page, onAction }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((booking, index) => (
+          {!loading && rows.map((booking, index) => (
             <tr key={booking.id}>
               <td>{(page - 1) * BOOKINGS_PER_PAGE + index + 1}</td>
               <td className="booking-id">{booking.id}</td>
@@ -157,7 +188,8 @@ function BookingTable({ rows, page, onAction }) {
               </td>
             </tr>
           ))}
-          {rows.length === 0 && <tr><td className="empty-state" colSpan="9">No bookings match your filters.</td></tr>}
+          {loading && <tr><td className="empty-state" colSpan="9">Loading booking history...</td></tr>}
+          {!loading && rows.length === 0 && <tr><td className="empty-state" colSpan="9">No bookings found for this user.</td></tr>}
         </tbody>
       </table>
     </div>
@@ -176,7 +208,7 @@ function BookingDetailsModal({ details, onClose }) {
     ? [
       ['Booking ID', booking.id],
       ['Customer', booking.customer],
-      ['Vendor', booking.vendor],
+      ['Event / Venue', booking.vendor],
       ['Payment amount', `₹ ${booking.amount}`],
       ['Booking status', booking.status],
       ['Booking date', booking.date],
@@ -184,8 +216,8 @@ function BookingDetailsModal({ details, onClose }) {
     : [
       ['Booking ID', booking.id],
       ['Customer', `${booking.customer} · ${booking.phone}`],
-      ['Vendor', `${booking.vendor} · ${booking.vendorType}`],
-      ['Booking type', booking.type],
+      ['Event / Venue', `${booking.vendor} · ${booking.vendorType}`],
+      ['Category', booking.type],
       ['Booking date & time', booking.date],
       ['Amount', `₹ ${booking.amount}`],
       ['Status', booking.status],
@@ -224,8 +256,8 @@ function downloadInvoice(booking) {
     `Booking ID: ${booking.id}`,
     `Customer: ${booking.customer}`,
     `Phone: ${booking.phone}`,
-    `Vendor: ${booking.vendor} (${booking.vendorType})`,
-    `Booking type: ${booking.type}`,
+    `Event / Venue: ${booking.vendor} (${booking.vendorType})`,
+    `Category: ${booking.type}`,
     `Booking date: ${booking.date}`,
     `Status: ${booking.status}`,
     `Amount: INR ${booking.amount}`,
@@ -241,35 +273,112 @@ function downloadInvoice(booking) {
 function BookingHistory() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { data } = useOutletContext()
-  const user = data.users.find((item) => item.id === userId)
-  const userBookings = useMemo(
-    () => data.bookings.filter((booking) => booking.userId === userId),
-    [data.bookings, userId],
-  )
+  const { data, loadingUsers } = useOutletContext()
+  const cachedUser = data.users.find((item) => item.id === userId)
+
+  const [fetchedUser, setFetchedUser] = useState(null)
+  const [summary, setSummary] = useState(null)
+  const [rawBookings, setRawBookings] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [draft, setDraft] = useState(initialFilters)
   const [page, setPage] = useState(1)
   const [openMenuId, setOpenMenuId] = useState('')
   const [details, setDetails] = useState(null)
-  const types = useMemo(() => [...new Set(data.bookings.map((booking) => booking.type))], [data.bookings])
-  const statuses = useMemo(() => [...new Set(data.bookings.map((booking) => booking.status))], [data.bookings])
+
+  useEffect(() => {
+    let active = true
+    const loadHistory = async () => {
+      try {
+        setLoading(true)
+        setError('')
+        const [bookingRes, userRes] = await Promise.allSettled([
+          getUserBookingSummary(userId),
+          cachedUser ? Promise.resolve(null) : getUserDetails(userId),
+        ])
+        if (!active) return
+
+        if (userRes.status === 'fulfilled' && userRes.value?.data) {
+          setFetchedUser(mapAdminUser(userRes.value.data))
+        }
+
+        if (bookingRes.status === 'fulfilled' && bookingRes.value?.data) {
+          setSummary(bookingRes.value.data.summary || null)
+          setRawBookings(
+            Array.isArray(bookingRes.value.data.bookings)
+              ? bookingRes.value.data.bookings
+              : []
+          )
+        } else if (bookingRes.status === 'rejected') {
+          setError(
+            bookingRes.reason?.response?.data?.message ||
+              bookingRes.reason?.message ||
+              'Failed to load booking history.'
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadHistory()
+    return () => {
+      active = false
+    }
+  }, [userId, cachedUser])
+
+  const user = cachedUser || fetchedUser
+
+  const userBookings = useMemo(() => {
+    return rawBookings.map((item) => {
+      const { label, dateKey } = formatBookingDateTime(item.bookingDate)
+      return {
+        id: item.bookingId || '-',
+        customer: item.customerName || user?.name || '-',
+        phone: user?.mobile || '-',
+        vendor: item.eventName || '-',
+        vendorType: item.category || '-',
+        type: item.category || 'General',
+        date: label,
+        dateKey,
+        amount: item.amount ?? 0,
+        status: formatBookingStatus(item.bookingStatus),
+      }
+    })
+  }, [rawBookings, user])
+
+  const types = useMemo(
+    () => [...new Set(userBookings.map((booking) => booking.type).filter(Boolean))],
+    [userBookings]
+  )
+  const statuses = useMemo(
+    () => [...new Set(userBookings.map((booking) => booking.status).filter(Boolean))],
+    [userBookings]
+  )
+
   const filteredBookings = useMemo(() => {
     const query = draft.search.trim().toLowerCase()
 
     return userBookings.filter((booking) => {
-      const matchesSearch = [booking.id, booking.customer, booking.vendor]
-        .some((value) => value.toLowerCase().includes(query))
-      const date = bookingDateKey(booking.date)
+      const matchesSearch =
+        !query ||
+        [booking.id, booking.customer, booking.vendor].some((value) =>
+          String(value || '').toLowerCase().includes(query)
+        )
+      const date = booking.dateKey
       const matchesFromDate = !draft.fromDate || (date && date >= draft.fromDate)
       const matchesToDate = !draft.toDate || (date && date <= draft.toDate)
 
-      return matchesSearch
-        && (draft.type === 'All' || booking.type === draft.type)
-        && (draft.status === 'All' || booking.status === draft.status)
-        && matchesFromDate
-        && matchesToDate
+      return (
+        matchesSearch &&
+        (draft.type === 'All' || booking.type === draft.type) &&
+        (draft.status === 'All' || booking.status === draft.status) &&
+        matchesFromDate &&
+        matchesToDate
+      )
     })
   }, [draft, userBookings])
+
   const pageCount = Math.max(1, Math.ceil(filteredBookings.length / BOOKINGS_PER_PAGE))
   const pageBookings = filteredBookings.slice((page - 1) * BOOKINGS_PER_PAGE, page * BOOKINGS_PER_PAGE)
 
@@ -297,22 +406,31 @@ function BookingHistory() {
     }
   }
 
-  if (!user) {
+  if (!loadingUsers && !loading && !user) {
     return <Navigate to="/users" replace />
+  }
+
+  if (!user) {
+    return (
+      <main className="booking-page">
+        <p className="empty-state">Loading user bookings...</p>
+      </main>
+    )
   }
 
   return (
     <main className="booking-page">
       <button
         className="history-back-button"
-        onClick={() => navigate(`/users/details/${user.id}`)}
+        onClick={() => navigate(`/users/details/${encodeURIComponent(user.id)}`)}
         type="button"
       >
         Back to User Details
       </button>
       <h1 className="page-heading">Booking History</h1>
       <p className="page-subtitle">Bookings for {user.name}.</p>
-      <BookingSummary items={userBookings} />
+      {error && <p className="details-message" role="alert">{error}</p>}
+      <BookingSummary summary={summary} items={userBookings} />
       <BookingFilters
         draft={draft}
         onReset={resetFilters}
@@ -325,6 +443,7 @@ function BookingHistory() {
         <button type="button" onClick={() => window.print()}>Export &nbsp; ⇩</button>
       </div>
       <BookingTable
+        loading={loading}
         onAction={(action, booking) => handleAction(action, { ...booking, menuOpen: openMenuId === booking.id })}
         page={page}
         rows={pageBookings.map((booking) => ({ ...booking, menuOpen: openMenuId === booking.id }))}
