@@ -14,7 +14,6 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const StatsCards = ({
   reviews,
   totalReviews,
-  pendingReviews,
   averageRating: filteredAverageRating,
   totalReviewsChange,
   ratingFilter,
@@ -157,12 +156,6 @@ const StatsCards = ({
               </span>
             ))}
           </div>
-        </div>
-
-        <div className="footer-stat">
-          <div className="footer-value">{pendingReviews.toLocaleString()}</div>
-          <div className="footer-label">Pending reviews</div>
-          <div className="footer-meta danger">Requires action</div>
         </div>
       </div>
     </section>
