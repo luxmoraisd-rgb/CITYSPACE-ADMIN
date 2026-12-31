@@ -93,17 +93,11 @@ export default function ReviewsDashboard() {
       ? Number(dashboardStats.totalReviews)
       : reviews.length;
 
-  const pendingReviews =
-    dashboardStats?.pendingReviews != null
-      ? Number(dashboardStats.pendingReviews)
-      : reviews.filter((review) => review.status === "Pending").length;
-
   return (
     <main className="reviews-dashboard">
       <StatsCards
         reviews={reviews}
         totalReviews={totalReviews}
-        pendingReviews={pendingReviews}
         averageRating={averageRating}
         totalReviewsChange={null}
         ratingFilter={ratingFilter}

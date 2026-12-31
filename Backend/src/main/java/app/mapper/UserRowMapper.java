@@ -2,6 +2,8 @@ package app.mapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -27,10 +29,11 @@ public class UserRowMapper implements RowMapper<User> {
         }
 
         user.setStatus(rs.getString("status"));
-        java.sql.Timestamp createdAt = rs.getTimestamp("created_at");
-        if (createdAt != null) {
-            user.setCreatedAt(createdAt.toLocalDateTime());
-        }
+        Timestamp createdAt = rs.getTimestamp("created_at");
+
+        LocalDateTime createdAtDateTime = (createdAt != null)
+                ? createdAt.toLocalDateTime()
+                : null;
 
         return user;
     }

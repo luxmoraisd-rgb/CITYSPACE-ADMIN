@@ -139,7 +139,7 @@
 
 .stats-footer {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
   margin-top: 22px;
   padding-top: 20px;
@@ -176,10 +176,6 @@
 
 .footer-meta.positive {
   color: #0c6b5e;
-}
-
-.footer-meta.danger {
-  color: #dc2626;
 }
 
 @media (max-width: 640px) {
